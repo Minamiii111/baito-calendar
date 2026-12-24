@@ -1,2188 +1,1160 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>バイト給料＆シフトカレンダー</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #0f172a;
-      --indigo: #4f46e5;
-      --indigo-soft: #eef2ff;
-      --super: #10b981;
-      --super-dark: #047857;
-      --super-soft: #ecfdf5;
-      --super-border: #a7f3d0;
-      --saize: #ef4444;
-      --saize-dark: #b91c1c;
-      --saize-soft: #fef2f2;
-      --saize-border: #fecaca;
-      --amber: #f59e0b;
-      --amber-soft: #fffbeb;
-      --amber-border: #fde68a;
-      --amber-dark: #92400e;
-      --radius: 16px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="バイト給料">
+<title>バイト給料＆シフトカレンダー</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #0f172a;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-dark: #92400e;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --radius: 16px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 14px; line-height: 1.4;
+    padding-bottom: 84px;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
+  header.app-header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 720px; margin: 0 auto; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .header-btn {
+    background: var(--indigo); color: #fff; font-weight: 700; font-size: 13px;
+    padding: 7px 14px; border-radius: 999px;
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-      overflow-x: hidden;
-    }
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px;
+    border: 1px solid rgba(226,232,240,0.7);
+  }
+  .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
 
-    button, input, select {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-around;
+  }
+  .nav-btn {
+    flex: 1; max-width: 140px; padding: 6px 4px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--text-muted); font-size: 11px; font-weight: 700;
+  }
+  .nav-btn.active { color: var(--indigo); background: var(--indigo-soft); }
+  .nav-icon { font-size: 18px; line-height: 1; }
 
-    button { cursor: pointer; border: none; background: none; }
-    .hidden { display: none !important; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
-    /* Header */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      max-width: 1024px;
-      margin: 0 auto;
-      padding: 0 16px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: var(--primary);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pc-nav {
-      display: none;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 12px;
-      gap: 4px;
-    }
-    .pc-nav button {
-      padding: 6px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: all 0.15s;
-    }
-    .pc-nav button.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
+  .month-bar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .month-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .month-label { font-size: 17px; font-weight: 800; }
 
-    @media (min-width: 768px) {
-      .pc-nav { display: flex; }
-      .mobile-nav { display: none !important; }
-      .main-container { padding-bottom: 40px !important; }
-    }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .summary-box {
+    border-radius: 12px; padding: 10px 12px; border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .summary-box.total {
+    grid-column: 1 / -1; background: var(--primary); color: #fff; border: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sum-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .summary-box.total .sum-label { color: #cbd5e1; }
+  .sum-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .sum-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-    /* Main Container */
-    .main-container {
-      max-width: 1024px;
-      margin: 0 auto;
-      padding: 16px 12px 92px;
-    }
-    @media (min-width: 640px) {
-      .main-container { padding: 20px 16px 92px; }
-    }
+  /* Threshold Meter */
+  .meter-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .meter-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin-bottom: 6px; font-size: 12px; font-weight: 700;
+  }
+  .meter-track {
+    width: 100%; height: 10px; border-radius: 999px;
+    background: #e2e8f0; overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: var(--indigo); transition: width .25s ease;
+  }
+  .meter-fill.warn { background: var(--amber); }
+  .meter-fill.over { background: var(--danger); }
+  .meter-note {
+    margin-top: 8px; font-size: 11px; color: var(--text-muted);
+    background: var(--amber-soft); border: 1px solid var(--amber-border);
+    color: var(--amber-dark); padding: 8px 10px; border-radius: 10px;
+  }
 
-    .stack-md { display: flex; flex-direction: column; gap: 16px; }
-    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+  .cal-weekdays .sun { color: #ef4444; }
+  .cal-weekdays .sat { color: #3b82f6; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-cell {
+    min-height: 68px; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; padding: 4px 2px; display: flex; flex-direction: column; gap: 2px;
+    text-align: left; overflow: hidden;
+  }
+  .cal-cell.other { opacity: 0.35; background: var(--surface-2); }
+  .cal-cell.today { border: 2px solid var(--indigo); }
+  .cal-day { font-size: 11px; font-weight: 700; text-align: center; }
+  .cal-day.sun { color: #ef4444; }
+  .cal-day.sat { color: #3b82f6; }
+  .shift-chip {
+    font-size: 9px; font-weight: 700; padding: 2px 3px; border-radius: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+    border: 1px solid transparent;
+  }
 
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-    .card-pad { padding: 16px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+  .input, .select {
+    width: 100%; padding: 9px 11px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+  }
+  .input:focus, .select:focus { outline: none; border-color: var(--indigo); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-    /* Payday Hero Card */
-    .payday-hero {
-      background: linear-gradient(135deg, #4338ca 0%, #312e81 55%, #0f172a 100%);
-      color: #fff;
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 10px 24px -8px rgba(49, 46, 129, 0.45);
-    }
-    .payday-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    .pill-light {
-      display: inline-flex;
-      align-items: center;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      margin-bottom: 4px;
-    }
-    .payday-title { font-size: 17px; font-weight: 800; margin: 0; }
-    .payday-note { font-size: 11px; color: #c7d2fe; margin-top: 2px; }
-    .payday-total-label { font-size: 11px; color: #c7d2fe; font-weight: 600; }
-    .payday-total-value { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-    .payday-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    @media (min-width: 600px) {
-      .payday-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-    }
-    .payday-subcard {
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .dot-super { background: #34d399; }
-    .dot-saize { background: #fb7185; }
-    .dot-super-solid { background: var(--super); }
-    .dot-saize-solid { background: var(--saize); }
+  .job-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .job-pill {
+    flex: 1 1 calc(50% - 4px); min-width: 110px;
+    padding: 10px; border-radius: 12px; border: 2px solid var(--border);
+    font-weight: 800; text-align: center; background: #fff;
+  }
 
-    /* Summary Grid */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (min-width: 768px) {
-      .summary-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    }
-    .summary-card {
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      text-align: left;
-    }
-    .summary-card.super { background: var(--super-soft); border-color: var(--super-border); }
-    .summary-card.saize { background: var(--saize-soft); border-color: var(--saize-border); }
-    .summary-label { font-size: 11px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
-    .summary-card.super .summary-label { color: var(--super-dark); }
-    .summary-card.saize .summary-label { color: var(--saize-dark); }
-    .summary-val { font-size: 19px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .summary-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip-btn {
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip-del { margin-left: 4px; color: #ef4444; font-weight: 800; }
 
-    /* Progress bar */
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-track.lg { height: 14px; }
-    .progress-fill {
-      height: 100%;
-      background: var(--super);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .progress-fill.warn { background: var(--amber); }
-    .progress-fill.over { background: var(--saize); }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+    border-radius: 999px; transition: .2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + .slider { background: var(--indigo); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    /* Calendar */
-    .cal-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .cal-nav { display: flex; align-items: center; gap: 8px; }
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-btn:hover { background: #f1f5f9; }
-    .cal-title { font-size: 16px; font-weight: 800; min-width: 108px; text-align: center; }
+  .preview-box {
+    background: var(--indigo-soft); border: 1px solid #c7d2fe; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 12px;
+  }
+  .preview-total { font-size: 18px; font-weight: 800; color: var(--indigo); }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 800;
-      transition: background 0.15s, transform 0.05s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #1e293b; }
-    .btn-secondary { background: #f1f5f9; color: var(--text); }
-    .btn-secondary:hover { background: #e2e8f0; }
-    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-danger { background: var(--saize-soft); border: 1px solid var(--saize-border); color: var(--saize-dark); }
-    .btn-danger:hover { background: #fee2e2; }
-    .btn-indigo { background: var(--indigo-soft); border: 1px solid #c7d2fe; color: var(--indigo); }
-    .btn-indigo:hover { background: #e0e7ff; }
-    .btn-lg { padding: 12px 16px; font-size: 14px; border-radius: 12px; }
+  .btn {
+    padding: 10px 14px; border-radius: 12px; font-weight: 800; text-align: center; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--indigo); color: #fff; width: 100%; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; }
+  .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-muted);
-      padding: 7px 0;
-    }
-    .cal-weekdays .sun { color: var(--saize); }
-    .cal-weekdays .sat { color: #2563eb; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.5);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    border-radius: 20px 20px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; }
+  .close-btn {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2);
+    font-size: 16px; font-weight: 700;
+  }
 
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      background: var(--border);
-      gap: 1px;
-    }
-    .cal-cell {
-      min-height: 76px;
-      background: #fff;
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      cursor: pointer;
-      min-width: 0;
-    }
-    @media (min-width: 640px) {
-      .cal-cell { min-height: 98px; padding: 6px; }
-    }
-    .cal-cell.blank { background: #f8fafc; cursor: default; }
-    .cal-cell:not(.blank):hover { background: #f5f7ff; }
-    .cal-cell.today { background: #eef2ff; box-shadow: inset 0 0 0 2px var(--indigo); }
-    .day-num {
-      font-size: 11px;
-      font-weight: 800;
-      width: 20px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      color: var(--text);
-    }
-    .day-num.sun { color: var(--saize); }
-    .day-num.sat { color: #2563eb; }
-    .day-num.today-badge { background: var(--indigo); color: #fff; }
-
-    .shift-badge {
-      width: 100%;
-      text-align: left;
-      padding: 2px 4px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.25;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      overflow: hidden;
-    }
-    .shift-badge.super { background: #d1fae5; color: #065f46; }
-    .shift-badge.saize { background: #fee2e2; color: #991b1b; }
-    .shift-badge-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .shift-badge-time { overflow: hidden; text-overflow: ellipsis; }
-    .badge-up {
-      background: #fbbf24;
-      color: #451a03;
-      font-size: 8px;
-      font-weight: 900;
-      padding: 0 3px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-    .shift-badge-pay {
-      font-size: 9px;
-      opacity: 0.85;
-      font-weight: 800;
-    }
-
-    .cal-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--surface-2);
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-
-    /* Shift List */
-    .list-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .list-title { font-size: 14px; font-weight: 800; margin: 0; }
-    .count-pill {
-      font-size: 11px;
-      font-weight: 800;
-      background: #f1f5f9;
-      color: var(--text-muted);
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-    .shift-row {
-      width: 100%;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid #f1f5f9;
-      text-align: left;
-      background: #fff;
-    }
-    .shift-row:last-child { border-bottom: none; }
-    .shift-row:hover { background: #f8fafc; }
-    .shift-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .shift-date-box { width: 42px; text-align: center; flex-shrink: 0; }
-    .shift-date-md { font-size: 14px; font-weight: 800; }
-    .shift-date-wd { font-size: 10px; font-weight: 700; color: var(--text-muted); }
-    .shift-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .tag-super { background: #d1fae5; color: #065f46; }
-    .tag-saize { background: #fee2e2; color: #991b1b; }
-    .tag-rec { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #c7d2fe; }
-    .tag-up { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
-    .shift-row-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .shift-row-right { text-align: right; flex-shrink: 0; }
-    .shift-pay-val { font-size: 14px; font-weight: 800; }
-    .shift-edit-hint { font-size: 10px; color: var(--text-muted); }
-
-    /* Annual View */
-    .mode-switch {
-      display: inline-flex;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 12px;
-      gap: 4px;
-    }
-    .mode-switch button {
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-    .mode-switch button.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
-    .annual-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
-    @media (min-width: 768px) {
-      .annual-grid { grid-template-columns: 2fr 1fr; }
-    }
-    .annual-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .annual-table th {
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-align: right;
-    }
-    .annual-table th:first-child { text-align: left; }
-    .annual-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      text-align: right;
-      vertical-align: middle;
-    }
-    .annual-table td:first-child { text-align: left; font-weight: 800; }
-    .annual-table tr:hover td { background: #f8fafc; cursor: pointer; }
-    .period-sub { font-size: 10px; color: #94a3b8; font-weight: 500; }
-
-    /* Forms & Settings */
-    .form-section {
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-    .form-section.super { background: var(--super-soft); border-color: var(--super-border); }
-    .form-section.saize { background: var(--saize-soft); border-color: var(--saize-border); }
-    .form-section.amber { background: var(--amber-soft); border-color: var(--amber-border); }
-    .form-section.indigo { background: var(--indigo-soft); border-color: #c7d2fe; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-
-    label.field-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 4px;
-    }
-    input[type="text"], input[type="number"], input[type="time"] {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      background: #fff;
-      font-weight: 700;
-      outline: none;
-    }
-    input[type="text"]:focus, input[type="number"]:focus, input[type="time"]:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-    }
-
-    .quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .quick-btn {
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-    }
-    .quick-btn.active {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #fff;
-    }
-
-    /* Chips in settings */
-    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; align-items: center; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 6px 4px 12px;
-      border-radius: 999px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .chip button {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #f1f5f9;
-      color: #64748b;
-      font-weight: 900;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .chip button:hover { background: #fee2e2; color: #dc2626; }
-
-    /* Job selector */
-    .job-btn {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: #fff;
-      font-weight: 800;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-    .job-btn.active-super { border-color: var(--super); background: var(--super-soft); color: #065f46; }
-    .job-btn.active-saize { border-color: var(--saize); background: var(--saize-soft); color: #991b1b; }
-
-    /* Toggle Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #cbd5e1;
-      border-radius: 999px;
-      transition: 0.2s;
-      cursor: pointer;
-    }
-    .slider::before {
-      content: "";
-      position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 2px;
-      top: 2px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-    .switch input:checked + .slider { background: var(--indigo); }
-    .switch input:checked + .slider::before { transform: translateX(20px); }
-
-    /* Preview Box */
-    .preview-box {
-      background: #0f172a;
-      color: #fff;
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .preview-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .preview-total { font-size: 22px; font-weight: 800; }
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 12px;
-      margin-top: 8px;
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-    .preview-row { display: flex; justify-content: space-between; }
-    .preview-extra {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 11px;
-      color: #fde68a;
-      font-weight: 700;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0;
-    }
-    @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
-    }
-    .modal-panel {
-      background: #fff;
-      width: 100%;
-      max-width: 460px;
-      max-height: 92vh;
-      overflow-y: auto;
-      border-radius: 22px 22px 0 0;
-      box-shadow: var(--shadow-lg);
-    }
-    @media (min-width: 640px) {
-      .modal-panel { border-radius: 22px; }
-    }
-    .modal-head {
-      position: sticky;
-      top: 0;
-      background: #fff;
-      z-index: 5;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #f1f5f9;
-      color: #475569;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .close-btn:hover { background: #e2e8f0; }
-
-    /* Existing day shifts inside modal */
-    .day-existing-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .day-existing-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: left;
-      width: 100%;
-    }
-    .day-existing-item:hover { background: #f1f5f9; }
-
-    /* Mobile Bottom Nav */
-    .mobile-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 62px;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .mobile-nav button {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: #94a3b8;
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .mobile-nav button.active { color: var(--text); }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      background: #0f172a;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 9px 16px;
-      border-radius: 999px;
-      box-shadow: var(--shadow-lg);
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .row-actions { display: flex; gap: 8px; }
-    .flex-1 { flex: 1; }
-    .text-super { color: var(--super-dark); }
-    .text-saize { color: var(--saize-dark); }
-    .text-muted { color: var(--text-muted); }
-    .text-xs { font-size: 11px; }
-    .fw-800 { font-weight: 800; }
-  </style>
+  .shift-list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 6px;
+  }
+  .toast {
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; z-index: 100; display: none;
+  }
+  .toast.show { display: block; }
+  .table-wrap { overflow-x: auto; }
+  table.annual-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 340px; }
+  table.annual-table th, table.annual-table td {
+    padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap;
+  }
+  table.annual-table th:first-child, table.annual-table td:first-child { text-align: left; }
+</style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-            <path d="M16 2v4M8 2v4M3 10h18"></path>
-          </svg>
-        </div>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="app-title">バイト給料カレンダー</div>
+    <button class="header-btn" onclick="openNewShiftModal()">＋ シフト追加</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- カレンダータブ -->
+  <section id="tab-calendar" class="tab-panel active">
+    <div class="card">
+      <div class="month-bar">
+        <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="month-label" id="calMonthLabel"></div>
+        <button class="month-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="summary-grid" id="calSummaryGrid"></div>
+      <div class="summary-box total">
         <div>
-          <div class="brand-title">バイト給料＆シフトカレンダー</div>
-          <div class="brand-sub">スーパー・サイゼリヤ 1分単位計算</div>
+          <div class="sum-label">この月の支給見込み合計</div>
+          <div class="sum-sub" style="color:#94a3b8" id="sumTotalHours">実働 0時間0分</div>
         </div>
+        <div class="sum-val" id="sumTotal">¥0</div>
       </div>
-
-      <!-- PC Nav (3 tabs only) -->
-      <nav class="pc-nav" aria-label="メインナビゲーション">
-        <button type="button" id="pc-tab-calendar" class="active">カレンダー</button>
-        <button type="button" id="pc-tab-annual">年間累計</button>
-        <button type="button" id="pc-tab-settings">設定</button>
-      </nav>
     </div>
-  </header>
 
-  <!-- Main -->
-  <main class="main-container">
+    <div class="card">
+      <div class="cal-weekdays">
+        <div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </section>
 
-    <!-- ==================== TAB 1: カレンダー ==================== -->
-    <section id="view-calendar" class="stack-md">
-
-      <!-- 支給月（締日基準）カード -->
-      <div class="payday-hero">
-        <div class="payday-top">
-          <div>
-            <div class="pill-light">締日基準</div>
-            <h2 id="payday-title" class="payday-title">12月支給の給料</h2>
-            <div class="payday-note">スーパー: 前々月21日〜前月20日 ／ サイゼリヤ: 前月1日〜末日</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="payday-total-label">支給合計（交通費込）</div>
-            <div id="payday-total" class="payday-total-value">¥0</div>
-          </div>
+  <!-- 年間累計タブ -->
+  <section id="tab-annual" class="tab-panel">
+    <div class="card">
+      <div class="month-bar">
+        <button class="month-btn" onclick="changeYear(-1)">‹</button>
+        <div class="month-label" id="annualYearLabel"></div>
+        <button class="month-btn" onclick="changeYear(1)">›</button>
+      </div>
+      <div class="summary-box total" style="margin-bottom:12px;">
+        <div>
+          <div class="sum-label">年間支給合計（合算見込み）</div>
+          <div class="sum-sub" style="color:#94a3b8" id="annualJobCount"></div>
         </div>
-        <div class="payday-grid">
-          <div class="payday-subcard">
-            <div>
-              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#a7f3d0;">
-                <span class="dot dot-super"></span>スーパー
-              </div>
-              <div id="payday-super-period" style="font-size:11px;color:#c7d2fe;margin-top:2px;">10/21〜11/20 勤務分</div>
-            </div>
-            <div style="text-align:right;">
-              <div id="payday-super-pay" style="font-size:16px;font-weight:800;">¥0</div>
-              <div id="payday-super-hours" style="font-size:11px;color:#c7d2fe;">0時間0分</div>
-            </div>
-          </div>
-          <div class="payday-subcard">
-            <div>
-              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#fecdd3;">
-                <span class="dot dot-saize"></span>サイゼリヤ
-              </div>
-              <div id="payday-saize-period" style="font-size:11px;color:#c7d2fe;margin-top:2px;">11/1〜11/30 勤務分</div>
-            </div>
-            <div style="text-align:right;">
-              <div id="payday-saize-pay" style="font-size:16px;font-weight:800;">¥0</div>
-              <div id="payday-saize-hours" style="font-size:11px;color:#c7d2fe;">0時間0分</div>
-            </div>
-          </div>
+        <div class="sum-val" id="annualTotal">¥0</div>
+      </div>
+
+      <div class="meter-box">
+        <div class="meter-top">
+          <span id="meterTitle">扶養・控除目安（¥1,490,000）</span>
+          <span id="meterStatus">残り ¥1,490,000</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+        <div class="meter-note" id="meterNote">
+          掛け持ち（2社以上）の場合、年末調整は1社のみが対象です。合算額や住民税・扶養ラインの基準は年度・条件で確認してください。
         </div>
       </div>
 
-      <!-- 勤務月サマリー & 年間ミニ -->
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div id="work-month-label" class="summary-label">12月の勤務月合計</div>
-          <div id="work-total-pay" class="summary-val">¥0</div>
-          <div id="work-total-hours" class="summary-sub">実働 0時間0分</div>
-        </div>
-        <div class="summary-card super">
-          <div class="summary-label"><span class="dot dot-super-solid"></span>スーパー (当月)</div>
-          <div id="work-super-pay" class="summary-val">¥0</div>
-          <div id="work-super-hours" class="summary-sub">0時間0分</div>
-        </div>
-        <div class="summary-card saize">
-          <div class="summary-label"><span class="dot dot-saize-solid"></span>サイゼリヤ (当月)</div>
-          <div id="work-saize-pay" class="summary-val">¥0</div>
-          <div id="work-saize-hours" class="summary-sub">0時間0分</div>
-        </div>
-        <button type="button" id="mini-annual-btn" class="summary-card">
-          <div class="summary-label" style="justify-content:space-between;">
-            <span id="mini-annual-label">年間累計 (支給)</span>
-            <span style="color:var(--indigo);">詳細 ›</span>
-          </div>
-          <div id="mini-annual-val" class="summary-val">¥0</div>
-          <div class="progress-track" style="margin-top:6px;">
-            <div id="mini-annual-bar" class="progress-fill" style="width:0%"></div>
-          </div>
-          <div id="mini-annual-rem" class="summary-sub">あと ¥1,500,000</div>
-        </button>
-      </div>
-
-      <!-- カレンダーカード -->
-      <div class="card" style="overflow:hidden;">
-        <div class="cal-header">
-          <div class="cal-nav">
-            <button type="button" id="btn-prev-month" class="icon-btn" aria-label="前月">‹</button>
-            <div id="cal-month-title" class="cal-title">2026年12月</div>
-            <button type="button" id="btn-next-month" class="icon-btn" aria-label="翌月">›</button>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="btn-today" class="btn btn-secondary">今月</button>
-            <button type="button" id="btn-add-shift" class="btn btn-primary">＋ シフト追加</button>
-          </div>
-        </div>
-
-        <div class="cal-weekdays">
-          <div class="sun">日</div>
-          <div>月</div>
-          <div>火</div>
-          <div>水</div>
-          <div>木</div>
-          <div>金</div>
-          <div class="sat">土</div>
-        </div>
-
-        <div id="cal-grid" class="cal-grid"></div>
-
-        <div class="cal-legend">
-          <div class="legend-items">
-            <span class="legend-item"><span class="dot dot-super-solid"></span><span id="legend-super">スーパー (前後+3分)</span></span>
-            <span class="legend-item"><span class="dot dot-saize-solid"></span><span id="legend-saize">サイゼリヤ (後+10分)</span></span>
-            <span class="legend-item" style="color:var(--indigo);font-weight:700;">↻ 毎週固定</span>
-            <span class="legend-item"><span class="badge-up">UP</span> 特別加算</span>
-          </div>
-          <span>日付タップで登録・編集</span>
-        </div>
-      </div>
-
-      <!-- 今月のシフト一覧 -->
-      <div class="card" style="overflow:hidden;">
-        <div class="list-header">
-          <h3 id="shift-list-title" class="list-title">12月のシフト一覧</h3>
-          <span id="shift-list-count" class="count-pill">0件</span>
-        </div>
-        <div id="shift-list"></div>
-      </div>
-
-    </section>
-
-    <!-- ==================== TAB 2: 年間累計 ==================== -->
-    <section id="view-annual" class="hidden stack-md">
-      <div class="card card-pad">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div class="cal-nav">
-            <button type="button" id="btn-prev-year" class="icon-btn" aria-label="前年">‹</button>
-            <div id="annual-year-title" class="cal-title" style="min-width:86px;">2026年</div>
-            <button type="button" id="btn-next-year" class="icon-btn" aria-label="翌年">›</button>
-          </div>
-          <div class="mode-switch">
-            <button type="button" id="annual-mode-payday" class="active">支給月ベース（締日基準）</button>
-            <button type="button" id="annual-mode-work">勤務月ベース</button>
-          </div>
-        </div>
-
-        <div class="annual-grid">
-          <div class="form-section stack-sm">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;">
-              <div>
-                <div id="annual-total-label" class="text-xs fw-800 text-muted">年間累計（1月支給〜12月支給）</div>
-                <div id="annual-total-val" style="font-size:28px;font-weight:800;margin-top:2px;">¥0</div>
-              </div>
-              <div style="text-align:right;">
-                <div class="text-xs text-muted">目標上限: <strong id="annual-cap-label" style="color:var(--text);">¥1,500,000</strong></div>
-                <div id="annual-rem-val" class="text-super fw-800" style="font-size:14px;margin-top:2px;">あと ¥1,500,000</div>
-              </div>
-            </div>
-            <div class="progress-track lg">
-              <div id="annual-progress-bar" class="progress-fill" style="width:0%"></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);">
-              <span id="annual-pct-label">達成率: 0.0%</span>
-              <span>上限は「設定」タブで変更できます</span>
-            </div>
-          </div>
-
-          <div class="grid-2" style="grid-template-columns:1fr;gap:10px;">
-            <div class="form-section super">
-              <div class="text-xs fw-800 text-super">スーパー 年間合計</div>
-              <div id="annual-super-val" style="font-size:20px;font-weight:800;margin-top:2px;">¥0</div>
-            </div>
-            <div class="form-section saize">
-              <div class="text-xs fw-800 text-saize">サイゼリヤ 年間合計</div>
-              <div id="annual-saize-val" style="font-size:20px;font-weight:800;margin-top:2px;">¥0</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="overflow-x:auto;">
+      <div class="table-wrap">
         <table class="annual-table">
-          <thead>
-            <tr>
-              <th id="annual-col-month">支給月</th>
-              <th style="color:var(--super-dark);">スーパー</th>
-              <th style="color:var(--saize-dark);">サイゼリヤ</th>
-              <th style="color:var(--text);">合計</th>
-              <th>実働</th>
-            </tr>
-          </thead>
-          <tbody id="annual-tbody"></tbody>
+          <thead><tr id="annualHeadRow"></tr></thead>
+          <tbody id="annualBody"></tbody>
         </table>
       </div>
-    </section>
-
-    <!-- ==================== TAB 3: 設定 ==================== -->
-    <section id="view-settings" class="hidden stack-md" style="max-width:680px;margin:0 auto;">
-
-      <div class="card card-pad stack-md">
-        <div>
-          <h2 style="margin:0;font-size:17px;font-weight:800;">時給・計算ルールの設定</h2>
-          <p class="text-xs text-muted" style="margin:4px 0 0;">すべて1分単位で計算され、22:00〜5:00は深夜時給が自動適用されます。</p>
-        </div>
-
-        <!-- スーパー -->
-        <div class="form-section super stack-sm">
-          <div style="display:flex;align-items:center;gap:6px;font-weight:800;color:var(--super-dark);">
-            <span class="dot dot-super-solid"></span>スーパー
-          </div>
-          <div class="grid-2">
-            <div>
-              <label class="field-label" for="set-super-normal">通常時給 (〜22:00)</label>
-              <input type="number" id="set-super-normal" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-super-night">深夜時給 (22:00〜)</label>
-              <input type="number" id="set-super-night" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-super-pre">開始前の自動加算 (分)</label>
-              <input type="number" id="set-super-pre" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-super-post">終了後の自動加算 (分)</label>
-              <input type="number" id="set-super-post" min="0">
-            </div>
-          </div>
-          <div>
-            <label class="field-label" for="set-super-transport">交通費 (1回あたり・円)</label>
-            <input type="number" id="set-super-transport" min="0">
-          </div>
-          <div class="text-xs text-super">締日: 支給月の前々月21日〜前月20日勤務分（例：12月支給＝10/21〜11/20）</div>
-        </div>
-
-        <!-- サイゼリヤ -->
-        <div class="form-section saize stack-sm">
-          <div style="display:flex;align-items:center;gap:6px;font-weight:800;color:var(--saize-dark);">
-            <span class="dot dot-saize-solid"></span>サイゼリヤ
-          </div>
-          <div class="grid-2">
-            <div>
-              <label class="field-label" for="set-saize-normal">通常時給 (〜22:00)</label>
-              <input type="number" id="set-saize-normal" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-saize-night">深夜時給 (22:00〜)</label>
-              <input type="number" id="set-saize-night" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-saize-pre">開始前の自動加算 (分)</label>
-              <input type="number" id="set-saize-pre" min="0">
-            </div>
-            <div>
-              <label class="field-label" for="set-saize-post">終了後の自動加算/残業 (分)</label>
-              <input type="number" id="set-saize-post" min="0">
-            </div>
-          </div>
-          <div>
-            <label class="field-label" for="set-saize-transport">交通費 (1回あたり・円)</label>
-            <input type="number" id="set-saize-transport" min="0">
-          </div>
-          <div class="text-xs text-saize">締日: 支給月の前月1日〜前月末日勤務分（例：12月支給＝11/1〜11/30）</div>
-        </div>
-
-        <!-- 年間上限 -->
-        <div class="form-section">
-          <label class="field-label" for="set-annual-cap">年間目標上限額 (扶養の壁・円)</label>
-          <input type="number" id="set-annual-cap" min="0" step="10000">
-        </div>
-
-        <div class="row-actions">
-          <button type="button" id="btn-save-settings" class="btn btn-primary btn-lg flex-1">設定を保存する</button>
-          <button type="button" id="btn-reset-settings" class="btn btn-outline btn-lg">初期値に戻す</button>
-        </div>
-      </div>
-
-      <!-- クイック時間選択ボタンの設定 -->
-      <div class="card card-pad stack-sm">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;">
-          <div>
-            <h3 style="margin:0;font-size:15px;font-weight:800;">クイック時間選択ボタンの設定</h3>
-            <p class="text-xs text-muted" style="margin:2px 0 0;">シフト登録画面でワンタップ入力できる時間を自由に追加・削除できます。</p>
-          </div>
-          <button type="button" id="btn-reset-quick" class="btn btn-outline">初期値に戻す</button>
-        </div>
-
-        <div class="form-section stack-sm">
-          <div class="text-xs fw-800">開始時間ボタン</div>
-          <div id="settings-quick-start-list" class="chip-list"></div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input type="time" id="input-add-quick-start" value="16:00" style="width:140px;">
-            <button type="button" id="btn-add-quick-start" class="btn btn-primary">＋ 追加</button>
-          </div>
-        </div>
-
-        <div class="form-section stack-sm">
-          <div class="text-xs fw-800">終了時間ボタン</div>
-          <div id="settings-quick-end-list" class="chip-list"></div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input type="time" id="input-add-quick-end" value="22:00" style="width:140px;">
-            <button type="button" id="btn-add-quick-end" class="btn btn-primary">＋ 追加</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- データ管理（バックアップ） -->
-      <div class="card card-pad stack-sm">
-        <div>
-          <h3 style="margin:0;font-size:15px;font-weight:800;">データ管理（バックアップ）</h3>
-          <p class="text-xs text-muted" style="margin:2px 0 0;">シフト・毎週固定ルール・スキップ日・設定をまるごと保存・復元できます。</p>
-        </div>
-        <div class="row-actions" style="flex-wrap:wrap;">
-          <button type="button" id="btn-export-json" class="btn btn-indigo flex-1">JSONを書き出す（ダウンロード）</button>
-          <label class="btn btn-secondary flex-1" style="cursor:pointer;">
-            JSONを読み込む（復元）
-            <input type="file" id="input-import-json" accept="application/json,.json" class="hidden">
-          </label>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- Mobile Bottom Nav (3 tabs only) -->
-  <nav class="mobile-nav" aria-label="モバイルナビゲーション">
-    <button type="button" id="mob-tab-calendar" class="active">
-      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-        <path d="M16 2v4M8 2v4M3 10h18"></path>
-      </svg>
-      <span>カレンダー</span>
-    </button>
-    <button type="button" id="mob-tab-annual">
-      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path d="M3 20h18M6 16V10M12 16V4M18 16v-7"></path>
-      </svg>
-      <span>年間累計</span>
-    </button>
-    <button type="button" id="mob-tab-settings">
-      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      <span>設定</span>
-    </button>
-  </nav>
-
-  <!-- ==================== シフト登録・編集モーダル ==================== -->
-  <div id="shift-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <div>
-          <h3 id="modal-title" style="margin:0;font-size:16px;font-weight:800;">シフトを登録</h3>
-          <div id="modal-date-label" class="text-xs fw-800 text-muted">2026年12月23日 (水)</div>
-        </div>
-        <button type="button" id="btn-close-modal" class="close-btn" aria-label="閉じる">✕</button>
-      </div>
-
-      <form id="shift-form" class="modal-body">
-        <input type="hidden" id="form-shift-id">
-        <input type="hidden" id="form-shift-date">
-        <input type="hidden" id="form-shift-job" value="super">
-
-        <!-- 同日の登録済みシフト一覧 -->
-        <div id="day-existing-wrap" class="hidden">
-          <div class="text-xs fw-800 text-muted" style="margin-bottom:4px;">この日の登録済みシフト（タップして編集）</div>
-          <div id="day-existing-list" class="day-existing-box"></div>
-        </div>
-
-        <!-- バイト先選択 -->
-        <div>
-          <label class="field-label">バイト先</label>
-          <div class="grid-2">
-            <button type="button" id="job-btn-super" class="job-btn active-super">スーパー</button>
-            <button type="button" id="job-btn-saize" class="job-btn">サイゼリヤ</button>
-          </div>
-        </div>
-
-        <!-- 開始・終了時間 -->
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="form-start-time">開始時間</label>
-            <input type="time" id="form-start-time" required value="17:00">
-            <div id="quick-start-btns" class="quick-row"></div>
-          </div>
-          <div>
-            <label class="field-label" for="form-end-time">終了時間</label>
-            <input type="time" id="form-end-time" required value="21:00">
-            <div id="quick-end-btns" class="quick-row"></div>
-          </div>
-        </div>
-
-        <!-- 休憩・メモ -->
-        <div class="grid-3">
-          <div>
-            <label class="field-label" for="form-break-min">休憩 (分)</label>
-            <input type="number" id="form-break-min" min="0" value="0">
-          </div>
-          <div>
-            <label class="field-label" for="form-memo">メモ (任意)</label>
-            <input type="text" id="form-memo" placeholder="例: 年末ヘルプ">
-          </div>
-        </div>
-
-        <!-- 特定日の時給アップ・特別加算 -->
-        <div class="form-section amber stack-sm">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="text-xs fw-800" style="color:var(--amber-dark);">特定日の時給アップ・特別加算（任意）</span>
-            <span class="badge-up" style="font-size:9px;padding:1px 6px;">UP</span>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label class="field-label" for="form-extra-hourly" style="color:var(--amber-dark);">時給アップ (+円/時)</label>
-              <input type="number" id="form-extra-hourly" min="0" value="0" placeholder="例: 100">
-            </div>
-            <div>
-              <label class="field-label" for="form-extra-allowance" style="color:var(--amber-dark);">特別手当 (+円/日)</label>
-              <input type="number" id="form-extra-allowance" min="0" value="0" placeholder="例: 1000">
-            </div>
-          </div>
-        </div>
-
-        <!-- 毎週繰り返すトグル -->
-        <div id="recurring-toggle-box" class="form-section indigo" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <div id="recurring-toggle-label" class="text-xs fw-800" style="color:#312e81;">毎週繰り返す（毎週水曜日）</div>
-            <div style="font-size:10px;color:#4338ca;margin-top:2px;">ONにすると今月以降の同じ曜日にも自動で入ります</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="form-recurring-toggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- 固定シフト編集時の適用範囲選択 -->
-        <div id="recurring-scope-box" class="form-section indigo hidden stack-sm">
-          <div class="text-xs fw-800" style="color:#312e81;">このシフトは「毎週固定」です。変更の範囲：</div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
-            <input type="radio" name="edit-scope" value="single" checked>
-            <span>この日だけ変更（年末年始の時給UPなどに便利）</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
-            <input type="radio" name="edit-scope" value="series">
-            <span>今後の毎週分も更新</span>
-          </label>
-        </div>
-
-        <!-- 予想給料プレビュー -->
-        <div class="preview-box">
-          <div class="preview-top">
-            <span style="font-size:12px;font-weight:700;color:#cbd5e1;">合計予想給料</span>
-            <span id="preview-total-pay" class="preview-total">¥0</span>
-          </div>
-          <div class="preview-grid">
-            <div class="preview-row"><span>実働時間</span><strong id="preview-total-hours" style="color:#fff;">0時間0分</strong></div>
-            <div class="preview-row"><span>自動加算</span><strong id="preview-bonus-min" style="color:#6ee7b7;">+6分</strong></div>
-            <div class="preview-row"><span>通常時間</span><strong id="preview-normal-hours" style="color:#fff;">0時間0分</strong></div>
-            <div class="preview-row"><span>深夜時間</span><strong id="preview-night-hours" style="color:#fff;">0時間0分</strong></div>
-            <div class="preview-row"><span>基本給</span><strong id="preview-base-pay" style="color:#fff;">¥0</strong></div>
-            <div class="preview-row"><span>交通費</span><strong id="preview-transport" style="color:#fff;">¥0</strong></div>
-          </div>
-          <div class="preview-extra">
-            <span>特別加算</span>
-            <span id="preview-extra-pay">+¥0 (時給+¥0 / 手当+¥0)</span>
-          </div>
-        </div>
-
-        <!-- アクションボタン -->
-        <div class="row-actions">
-          <button type="button" id="btn-delete-shift" class="btn btn-danger btn-lg hidden">削除</button>
-          <button type="button" id="btn-cancel-modal" class="btn btn-secondary btn-lg">キャンセル</button>
-          <button type="submit" class="btn btn-primary btn-lg flex-1">保存する</button>
-        </div>
-      </form>
     </div>
-  </div>
+  </section>
 
-  <!-- ==================== 固定シフト削除確認モーダル ==================== -->
-  <div id="delete-modal" class="modal-backdrop hidden" style="align-items:center;padding:16px;" role="dialog" aria-modal="true">
-    <div class="modal-panel" style="border-radius:20px;max-width:360px;padding:18px;">
-      <h3 style="margin:0;font-size:16px;font-weight:800;">削除方法を選んでください</h3>
-      <p class="text-xs text-muted" style="margin:6px 0 14px;">このシフトは「毎週固定」から自動登録されています。</p>
-      <div class="stack-sm">
-        <button type="button" id="btn-del-single" class="btn btn-secondary btn-lg" style="flex-direction:column;align-items:flex-start;">
-          <span>この日だけ削除（他の週は残す）</span>
-          <span style="font-size:10px;font-weight:500;color:#64748b;">この日付はスキップ記憶され復活しません</span>
-        </button>
-        <button type="button" id="btn-del-series" class="btn btn-danger btn-lg" style="flex-direction:column;align-items:flex-start;">
-          <span>毎週の固定を解除して削除</span>
-          <span style="font-size:10px;font-weight:500;color:#b91c1c;">固定ルールを解除し、このシフトと以降を削除</span>
-        </button>
-        <button type="button" id="btn-del-cancel" class="btn btn-outline">キャンセル</button>
+  <!-- 設定タブ -->
+  <section id="tab-settings" class="tab-panel">
+    <div id="jobSettingsList"></div>
+
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="addJob()">＋ バイト先を追加（バイトC〜）</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveJobSettings()">バイト設定を保存する</button>
+    </div>
+
+    <!-- 年間目安設定 -->
+    <div class="card">
+      <div class="card-title">年間収入の目安ライン</div>
+      <div class="field" style="margin-bottom:0;">
+        <label>扶養・控除の目標上限（円）</label>
+        <div style="display:flex;gap:6px;">
+          <input type="number" class="input" id="setAnnualLimit" min="0" step="10000">
+          <button class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="saveAnnualLimit()">反映</button>
+        </div>
       </div>
     </div>
+
+    <!-- クイック時間設定 -->
+    <div class="card">
+      <div class="card-title">クイック時間選択ボタン</div>
+      <div class="field">
+        <label>開始時間ボタン</label>
+        <div style="display:flex;gap:6px;">
+          <input type="time" class="input" id="newQuickStart">
+          <button class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="addQuickTime('start')">＋ 追加</button>
+        </div>
+        <div class="quick-chips" id="quickStartList"></div>
+      </div>
+      <div class="field">
+        <label>終了時間ボタン</label>
+        <div style="display:flex;gap:6px;">
+          <input type="time" class="input" id="newQuickEnd">
+          <button class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="addQuickTime('end')">＋ 追加</button>
+        </div>
+        <div class="quick-chips" id="quickEndList"></div>
+      </div>
+    </div>
+
+    <!-- バックアップ -->
+    <div class="card">
+      <div class="card-title">データバックアップ</div>
+      <div class="row-2">
+        <button class="btn btn-secondary" onclick="exportData()">JSONエクスポート</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          JSONインポート
+          <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+        </label>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">
+        ※入力データはこの端末のブラウザ内のみに自動保存されます。
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="calendar" onclick="switchTab('calendar')">
+    <span class="nav-icon">📅</span><span>カレンダー</span>
+  </button>
+  <button class="nav-btn" data-tab="annual" onclick="switchTab('annual')">
+    <span class="nav-icon">📊</span><span>年間累計</span>
+  </button>
+  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+    <span class="nav-icon">⚙️</span><span>設定</span>
+  </button>
+</nav>
+
+<!-- Day Shifts Modal -->
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="dayModalTitle">日付のシフト</div>
+      <button class="close-btn" onclick="closeModal('dayModal')">×</button>
+    </div>
+    <div id="dayShiftList" style="margin-bottom:12px;"></div>
+    <button class="btn btn-primary" onclick="openShiftFormFromDay()">＋ この日にシフトを追加</button>
   </div>
+</div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<!-- Shift Form Modal -->
+<div class="modal-backdrop" id="shiftModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="shiftModalTitle">シフト登録</div>
+      <button class="close-btn" onclick="closeModal('shiftModal')">×</button>
+    </div>
+    <input type="hidden" id="editShiftId">
+    <div class="field">
+      <label>日付</label>
+      <input type="date" class="input" id="formDate" onchange="updatePreview()">
+    </div>
+    <div class="job-toggle" id="formJobToggle"></div>
+    <div class="row-2">
+      <div class="field">
+        <label>開始時間</label>
+        <input type="time" class="input" id="formStart" onchange="updatePreview()">
+        <div class="quick-chips" id="formQuickStart"></div>
+      </div>
+      <div class="field">
+        <label>終了時間</label>
+        <input type="time" class="input" id="formEnd" onchange="updatePreview()">
+        <div class="quick-chips" id="formQuickEnd"></div>
+      </div>
+    </div>
+    <div class="row-3">
+      <div class="field">
+        <label>休憩（分）</label>
+        <input type="number" class="input" id="formBreak" value="0" min="0" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>時給UP（+円/時）</label>
+        <input type="number" class="input" id="formExtraHourly" value="0" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>特別手当（+円/日）</label>
+        <input type="number" class="input" id="formExtraDaily" value="0" oninput="updatePreview()">
+      </div>
+    </div>
+    <div class="field">
+      <label>メモ</label>
+      <input type="text" class="input" id="formMemo" placeholder="例：ヘルプ、研修など">
+    </div>
+    <div class="toggle-row" id="repeatRow">
+      <div>
+        <div style="font-weight:700;font-size:13px;">毎週繰り返す</div>
+        <div style="font-size:11px;color:var(--text-muted);">同じ曜日に12週間分まとめて登録</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="formRepeat">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="preview-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;">予想給料</span>
+        <span class="preview-total" id="previewTotal">¥0</span>
+      </div>
+      <div id="previewDetail" style="color:var(--text-muted);margin-top:4px;font-size:11px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-danger" id="btnDeleteShift" style="display:none;flex:0 0 90px;" onclick="deleteCurrentShift()">削除</button>
+      <button class="btn btn-primary" onclick="saveShift()">保存する</button>
+    </div>
+  </div>
+</div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const STORAGE_KEY = 'baito_pay_calendar_v2';
-      const WEEKDAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+<div class="toast" id="toast"></div>
 
-      const DEFAULT_SETTINGS = {
-        super: { normal: 1465, night: 1765, preMin: 3, postMin: 3, transport: 0 },
-        saize: { normal: 1750, night: 1750, preMin: 0, postMin: 10, transport: 0 },
-        annualLimit: 1500000,
-        quickStartTimes: ['17:00', '17:15', '18:00'],
-        quickEndTimes: ['21:00', '23:15']
-      };
+<script>
+const STORAGE_KEY = 'baito_pay_calendar_v2';
 
-      // ---------- DOM Helper ----------
-      const $ = (id) => document.getElementById(id);
-      const setText = (id, text) => { const n = $(id); if (n) n.textContent = text; };
-      const setVal = (id, val) => { const n = $(id); if (n) n.value = String(val); };
-      const on = (id, ev, fn) => { const n = $(id); if (n) n.addEventListener(ev, fn); };
+const COLOR_PALETTE = [
+  { color: '#10b981', dark: '#047857', soft: '#ecfdf5', border: '#a7f3d0' },
+  { color: '#ef4444', dark: '#b91c1c', soft: '#fef2f2', border: '#fecaca' },
+  { color: '#3b82f6', dark: '#1d4ed8', soft: '#eff6ff', border: '#bfdbfe' },
+  { color: '#f59e0b', dark: '#b45309', soft: '#fffbeb', border: '#fde68a' },
+  { color: '#8b5cf6', dark: '#6d28d9', soft: '#f5f3ff', border: '#ddd6fe' },
+  { color: '#06b6d4', dark: '#0e7490', soft: '#ecfeff', border: '#a5f3fc' }
+];
 
-      const clone = (o) => JSON.parse(JSON.stringify(o));
-      const pad2 = (n) => String(n).padStart(2, '0');
-      const fmtDate = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
-      const parseDate = (s) => {
-        const p = String(s || '').split('-').map(Number);
-        return (p.length === 3 && !p.some(isNaN)) ? new Date(p[0], p[1] - 1, p[2]) : new Date();
-      };
-      const fmtYen = (n) => '¥' + Math.round(Number(n) || 0).toLocaleString('ja-JP');
-      const fmtHours = (min) => {
-        const m = Math.max(0, Math.round(Number(min) || 0));
-        return `${Math.floor(m / 60)}時間${m % 60}分`;
-      };
-      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const uid = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const DEFAULT_STATE = {
+  shifts: [],
+  settings: {
+    jobOrder: ['super', 'saize'],
+    jobs: {
+      super: { name: 'バイトA', wage: 1000, nightWage: 1250, preMin: 0, postMin: 0, cycle: '20th_prev', colorIndex: 0 },
+      saize: { name: 'バイトB', wage: 1000, nightWage: 1250, preMin: 0, postMin: 0, cycle: 'eom_prev', colorIndex: 1 }
+    },
+    annualLimit: 1490000,
+    quickStartTimes: ['17:00', '17:15', '18:00'],
+    quickEndTimes: ['21:00', '22:00', '23:00']
+  }
+};
 
-      // ---------- State ----------
-      const now = new Date();
-      const todayStr = fmtDate(now.getFullYear(), now.getMonth(), now.getDate());
-      let viewYear = now.getFullYear();
-      let viewMonth = now.getMonth();
-      let annualYear = now.getFullYear();
-      let annualMode = 'payday';
-      let settings = clone(DEFAULT_SETTINGS);
-      let shifts = [];
-      let recurringRules = [];
-      let skippedKeys = [];
-      let pendingDeleteId = null;
-      let toastTimer = null;
+let state = loadState();
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+let annualYear = currentYear;
+let selectedDateStr = todayStr();
+let formJob = state.settings.jobOrder[0] || 'super';
 
-      function showToast(msg) {
-        const el = $('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-      }
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
 
-      // ---------- Storage ----------
-      function normalizeSettings(raw) {
-        const s = raw && typeof raw === 'object' ? raw : {};
-        return {
-          super: { ...DEFAULT_SETTINGS.super, ...(s.super || {}) },
-          saize: { ...DEFAULT_SETTINGS.saize, ...(s.saize || {}) },
-          annualLimit: Number(s.annualLimit) || DEFAULT_SETTINGS.annualLimit,
-          quickStartTimes: Array.isArray(s.quickStartTimes) && s.quickStartTimes.length >= 0
-            ? [...new Set(s.quickStartTimes.filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort()
-            : [...DEFAULT_SETTINGS.quickStartTimes],
-          quickEndTimes: Array.isArray(s.quickEndTimes) && s.quickEndTimes.length >= 0
-            ? [...new Set(s.quickEndTimes.filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort()
-            : [...DEFAULT_SETTINGS.quickEndTimes]
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return cloneDefault();
+    const parsed = JSON.parse(raw);
+    const merged = cloneDefault();
+    if (Array.isArray(parsed.shifts)) merged.shifts = parsed.shifts;
+    if (parsed.settings && parsed.settings.jobs) {
+      merged.settings.jobs = {};
+      const keys = Array.isArray(parsed.settings.jobOrder) && parsed.settings.jobOrder.length
+        ? parsed.settings.jobOrder
+        : Object.keys(parsed.settings.jobs);
+      merged.settings.jobOrder = keys;
+      keys.forEach((id, idx) => {
+        const src = parsed.settings.jobs[id] || {};
+        merged.settings.jobs[id] = {
+          name: src.name || `バイト${String.fromCharCode(65 + idx)}`,
+          wage: Number(src.wage) || 1000,
+          nightWage: Number(src.nightWage) || 1250,
+          preMin: Number(src.preMin) || 0,
+          postMin: Number(src.postMin) || 0,
+          cycle: src.cycle || 'eom_prev',
+          colorIndex: typeof src.colorIndex === 'number' ? src.colorIndex : idx % COLOR_PALETTE.length
         };
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          if (data && typeof data === 'object') {
-            settings = normalizeSettings(data.settings);
-            if (Array.isArray(data.shifts)) shifts = data.shifts;
-            if (Array.isArray(data.recurringRules)) recurringRules = data.recurringRules;
-            if (Array.isArray(data.skippedKeys)) skippedKeys = data.skippedKeys;
-          }
-        } catch (e) {
-          settings = clone(DEFAULT_SETTINGS);
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings, shifts, recurringRules, skippedKeys }));
-        } catch (e) {
-          // Ignore storage errors in restricted environments
-        }
-      }
-
-      // ---------- Pay Calculation (1-minute precision) ----------
-      function calcShift(shift) {
-        const key = shift.job === 'saize' ? 'saize' : 'super';
-        const rule = settings[key] || DEFAULT_SETTINGS[key];
-
-        const [sh, sm] = String(shift.start || '00:00').split(':').map(Number);
-        const [eh, em] = String(shift.end || '00:00').split(':').map(Number);
-        let startMin = (isNaN(sh) ? 0 : sh) * 60 + (isNaN(sm) ? 0 : sm);
-        let endMin = (isNaN(eh) ? 0 : eh) * 60 + (isNaN(em) ? 0 : em);
-        if (endMin <= startMin) endMin += 1440;
-
-        const pre = Math.max(0, Number(rule.preMin) || 0);
-        const post = Math.max(0, Number(rule.postMin) || 0);
-
-        let normalMin = 0;
-        let nightMin = 0;
-        for (let t = startMin - pre; t < endMin + post; t++) {
-          const mod = ((t % 1440) + 1440) % 1440;
-          if (mod >= 1320 || mod < 300) nightMin++;
-          else normalMin++;
-        }
-
-        let brk = Math.max(0, Number(shift.breakMin) || 0);
-        const dedN = Math.min(normalMin, brk);
-        normalMin -= dedN;
-        brk -= dedN;
-        nightMin -= Math.min(nightMin, brk);
-
-        const totalMin = normalMin + nightMin;
-        const basePay = Math.round((normalMin / 60) * (Number(rule.normal) || 0) + (nightMin / 60) * (Number(rule.night) || 0));
-        const extraHourlyRate = Math.max(0, Number(shift.extraHourlyRate) || 0);
-        const extraAllowance = Math.max(0, Number(shift.extraAllowance) || 0);
-        const extraHourlyPay = Math.round((totalMin / 60) * extraHourlyRate);
-        const extraTotalPay = extraHourlyPay + extraAllowance;
-        const transport = Math.max(0, Number(rule.transport) || 0);
-        const totalPay = basePay + extraTotalPay + transport;
-
-        return { normalMin, nightMin, totalMin, bonusMin: pre + post, basePay, extraHourlyPay, extraAllowance, extraTotalPay, transport, totalPay };
-      }
-
-      // ---------- Payday Cutoff ----------
-      function getPaydayPeriod(payYear, payMonth, job) {
-        if (job === 'super') {
-          const s = new Date(payYear, payMonth - 2, 21);
-          const e = new Date(payYear, payMonth - 1, 20);
-          return { start: fmtDate(s.getFullYear(), s.getMonth(), s.getDate()), end: fmtDate(e.getFullYear(), e.getMonth(), e.getDate()), label: `${s.getMonth() + 1}/21〜${e.getMonth() + 1}/20` };
-        }
-        const s = new Date(payYear, payMonth - 1, 1);
-        const e = new Date(payYear, payMonth, 0);
-        return { start: fmtDate(s.getFullYear(), s.getMonth(), s.getDate()), end: fmtDate(e.getFullYear(), e.getMonth(), e.getDate()), label: `${s.getMonth() + 1}/1〜${e.getMonth() + 1}/${e.getDate()}` };
-      }
-
-      function calcPaydayTotals(payYear, payMonth) {
-        const sp = getPaydayPeriod(payYear, payMonth, 'super');
-        const zp = getPaydayPeriod(payYear, payMonth, 'saize');
-        let superPay = 0, superMin = 0, saizePay = 0, saizeMin = 0;
-
-        shifts.forEach((s) => {
-          if (s.job === 'super' && s.date >= sp.start && s.date <= sp.end) {
-            const c = calcShift(s); superPay += c.totalPay; superMin += c.totalMin;
-          } else if (s.job === 'saize' && s.date >= zp.start && s.date <= zp.end) {
-            const c = calcShift(s); saizePay += c.totalPay; saizeMin += c.totalMin;
-          }
-        });
-        return { superPay, superMin, sp, saizePay, saizeMin, zp, totalPay: superPay + saizePay, totalMin: superMin + saizeMin };
-      }
-
-      // ---------- Recurring Shifts ----------
-      function applyRecurringToMonth(year, month) {
-        if (!recurringRules.length) return;
-        const days = new Date(year, month + 1, 0).getDate();
-        let added = false;
-        for (let d = 1; d <= days; d++) {
-          const dateStr = fmtDate(year, month, d);
-          const wd = new Date(year, month, d).getDay();
-          recurringRules.forEach((rule) => {
-            if (rule.weekday !== wd) return;
-            if (rule.startDate && dateStr < rule.startDate) return;
-            if (skippedKeys.includes(`${rule.id}_${dateStr}`)) return;
-            const exists = shifts.some((s) => s.date === dateStr && (s.recurringId === rule.id || (s.job === rule.job && s.start === rule.start && s.end === rule.end)));
-            if (!exists) {
-              shifts.push({
-                id: uid('sh'), date: dateStr, job: rule.job, start: rule.start, end: rule.end,
-                breakMin: Number(rule.breakMin) || 0, memo: rule.memo || '',
-                extraHourlyRate: 0, extraAllowance: 0, recurringId: rule.id
-              });
-              added = true;
-            }
-          });
-        }
-        if (added) saveState();
-      }
-
-      // ---------- Navigation ----------
-      function switchTab(tab) {
-        ['calendar', 'annual', 'settings'].forEach((t) => {
-          const v = $(`view-${t}`); if (v) v.classList.toggle('hidden', t !== tab);
-          const p = $(`pc-tab-${t}`); if (p) p.classList.toggle('active', t === tab);
-          const m = $(`mob-tab-${t}`); if (m) m.classList.toggle('active', t === tab);
-        });
-        if (tab === 'calendar') renderAll();
-        if (tab === 'annual') renderAnnual();
-        if (tab === 'settings') populateSettings();
-      }
-
-      // ---------- Rendering ----------
-      function renderAll() {
-        renderSummaries();
-        renderCalendar();
-        renderShiftList();
-        setText('legend-super', `スーパー (前+${settings.super.preMin}/後+${settings.super.postMin}分)`);
-        setText('legend-saize', `サイゼリヤ (後+${settings.saize.postMin}分)`);
-      }
-
-      function setBar(id, pct, isLarge) {
-        const b = $(id);
-        if (!b) return;
-        b.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-        b.className = `progress-fill${pct >= 100 ? ' over' : pct >= 85 ? ' warn' : ''}`;
-      }
-
-      function renderSummaries() {
-        const pd = calcPaydayTotals(viewYear, viewMonth);
-        setText('payday-title', `${viewMonth + 1}月支給の給料`);
-        setText('payday-total', fmtYen(pd.totalPay));
-        setText('payday-super-period', `${pd.sp.label} 勤務分`);
-        setText('payday-super-pay', fmtYen(pd.superPay));
-        setText('payday-super-hours', fmtHours(pd.superMin));
-        setText('payday-saize-period', `${pd.zp.label} 勤務分`);
-        setText('payday-saize-pay', fmtYen(pd.saizePay));
-        setText('payday-saize-hours', fmtHours(pd.saizeMin));
-
-        const prefix = `${viewYear}-${pad2(viewMonth + 1)}`;
-        let ws = 0, wsm = 0, wz = 0, wzm = 0;
-        shifts.forEach((s) => {
-          if (!s.date.startsWith(prefix)) return;
-          const c = calcShift(s);
-          if (s.job === 'super') { ws += c.totalPay; wsm += c.totalMin; }
-          else { wz += c.totalPay; wzm += c.totalMin; }
-        });
-        setText('work-month-label', `${viewMonth + 1}月の勤務月合計`);
-        setText('work-total-pay', fmtYen(ws + wz));
-        setText('work-total-hours', `実働 ${fmtHours(wsm + wzm)}`);
-        setText('work-super-pay', fmtYen(ws));
-        setText('work-super-hours', fmtHours(wsm));
-        setText('work-saize-pay', fmtYen(wz));
-        setText('work-saize-hours', fmtHours(wzm));
-
-        let yt = 0;
-        for (let m = 0; m < 12; m++) yt += calcPaydayTotals(viewYear, m).totalPay;
-        const cap = settings.annualLimit || 1500000;
-        const pct = (yt / cap) * 100;
-        setText('mini-annual-label', `${viewYear}年 累計 (支給)`);
-        setText('mini-annual-val', fmtYen(yt));
-        setText('mini-annual-rem', yt >= cap ? `超過 ${fmtYen(yt - cap)}` : `あと ${fmtYen(cap - yt)}`);
-        setBar('mini-annual-bar', pct);
-      }
-
-      function renderCalendar() {
-        setText('cal-month-title', `${viewYear}年${viewMonth + 1}月`);
-        const grid = $('cal-grid');
-        if (!grid) return;
-        grid.innerHTML = '';
-
-        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-        const days = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-        for (let i = 0; i < firstDay; i++) {
-          const b = document.createElement('div');
-          b.className = 'cal-cell blank';
-          grid.appendChild(b);
-        }
-
-        for (let d = 1; d <= days; d++) {
-          const dateStr = fmtDate(viewYear, viewMonth, d);
-          const wd = new Date(viewYear, viewMonth, d).getDay();
-          const isToday = dateStr === todayStr;
-          const dayShifts = shifts.filter((s) => s.date === dateStr).sort((a, b) => a.start.localeCompare(b.start));
-
-          const cell = document.createElement('div');
-          cell.className = `cal-cell${isToday ? ' today' : ''}`;
-          cell.addEventListener('click', () => openModal(dateStr));
-
-          const num = document.createElement('div');
-          num.textContent = String(d);
-          num.className = `day-num${isToday ? ' today-badge' : wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}`;
-          cell.appendChild(num);
-
-          dayShifts.forEach((s) => {
-            const c = calcShift(s);
-            const hasUp = (Number(s.extraHourlyRate) || 0) > 0 || (Number(s.extraAllowance) || 0) > 0;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `shift-badge ${s.job === 'super' ? 'super' : 'saize'}`;
-            btn.innerHTML = `
-              <div class="shift-badge-row">
-                <span class="shift-badge-time">${s.recurringId ? '↻' : ''}${esc(s.start)}〜${esc(s.end)}</span>
-                ${hasUp ? '<span class="badge-up">UP</span>' : ''}
-              </div>
-              <div class="shift-badge-pay">${fmtYen(c.totalPay)}</div>
-            `;
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              openModal(dateStr, s.id);
-            });
-            cell.appendChild(btn);
-          });
-
-          grid.appendChild(cell);
-        }
-      }
-
-      function renderShiftList() {
-        setText('shift-list-title', `${viewMonth + 1}月のシフト一覧`);
-        const container = $('shift-list');
-        if (!container) return;
-
-        const prefix = `${viewYear}-${pad2(viewMonth + 1)}`;
-        const list = shifts.filter((s) => s.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
-        setText('shift-list-count', `${list.length}件`);
-        container.innerHTML = '';
-
-        if (!list.length) {
-          container.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8;font-size:12px;">この月のシフトはまだ登録されていません。</div>';
-          return;
-        }
-
-        list.forEach((s) => {
-          const c = calcShift(s);
-          const dt = parseDate(s.date);
-          const wd = dt.getDay();
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'shift-row';
-          btn.innerHTML = `
-            <div class="shift-row-left">
-              <div class="shift-date-box">
-                <div class="shift-date-md">${dt.getMonth() + 1}/${dt.getDate()}</div>
-                <div class="shift-date-wd" style="color:${wd === 0 ? '#ef4444' : wd === 6 ? '#2563eb' : '#64748b'};">(${WEEKDAYS_JP[wd]})</div>
-              </div>
-              <div style="min-width:0;flex:1;">
-                <div class="shift-meta">
-                  <span class="tag ${s.job === 'super' ? 'tag-super' : 'tag-saize'}">${s.job === 'super' ? 'スーパー' : 'サイゼリヤ'}</span>
-                  ${s.recurringId ? '<span class="tag tag-rec">固定</span>' : ''}
-                  ${c.extraTotalPay > 0 ? `<span class="tag tag-up">UP +${fmtYen(c.extraTotalPay)}</span>` : ''}
-                  <strong style="font-size:12px;">${esc(s.start)}〜${esc(s.end)}</strong>
-                </div>
-                <div class="shift-row-sub">実働 ${fmtHours(c.totalMin)}${s.memo ? '・' + esc(s.memo) : ''}</div>
-              </div>
-            </div>
-            <div class="shift-row-right">
-              <div class="shift-pay-val">${fmtYen(c.totalPay)}</div>
-              <div class="shift-edit-hint">編集 ›</div>
-            </div>
-          `;
-          btn.addEventListener('click', () => openModal(s.date, s.id));
-          container.appendChild(btn);
-        });
-      }
-
-      // ---------- Quick Time Buttons ----------
-      function renderQuickButtonsInModal() {
-        const sWrap = $('quick-start-btns');
-        const eWrap = $('quick-end-btns');
-        if (sWrap) {
-          sWrap.innerHTML = settings.quickStartTimes.map((t) =>
-            `<button type="button" class="quick-btn" data-qs="${esc(t)}">${esc(t)}</button>`
-          ).join('');
-          sWrap.querySelectorAll('[data-qs]').forEach((b) => {
-            b.addEventListener('click', () => {
-              setVal('form-start-time', b.getAttribute('data-qs'));
-              updatePreview();
-            });
-          });
-        }
-        if (eWrap) {
-          eWrap.innerHTML = settings.quickEndTimes.map((t) =>
-            `<button type="button" class="quick-btn" data-qe="${esc(t)}">${esc(t)}</button>`
-          ).join('');
-          eWrap.querySelectorAll('[data-qe]').forEach((b) => {
-            b.addEventListener('click', () => {
-              setVal('form-end-time', b.getAttribute('data-qe'));
-              updatePreview();
-            });
-          });
-        }
-        highlightQuickButtons();
-      }
-
-      function highlightQuickButtons() {
-        const sv = $('form-start-time')?.value || '';
-        const ev = $('form-end-time')?.value || '';
-        document.querySelectorAll('[data-qs]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-qs') === sv));
-        document.querySelectorAll('[data-qe]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-qe') === ev));
-      }
-
-      function renderQuickChipsInSettings() {
-        const renderList = (id, arr, type) => {
-          const wrap = $(id);
-          if (!wrap) return;
-          if (!arr.length) {
-            wrap.innerHTML = '<span class="text-xs text-muted">ボタンが登録されていません</span>';
-            return;
-          }
-          wrap.innerHTML = arr.map((t) =>
-            `<span class="chip">${esc(t)}<button type="button" data-del-qt="${type}" data-val="${esc(t)}" aria-label="${esc(t)}を削除">×</button></span>`
-          ).join('');
-          wrap.querySelectorAll('[data-del-qt]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const tp = btn.getAttribute('data-del-qt');
-              const val = btn.getAttribute('data-val');
-              const k = tp === 'start' ? 'quickStartTimes' : 'quickEndTimes';
-              settings[k] = settings[k].filter((x) => x !== val);
-              saveState();
-              renderQuickChipsInSettings();
-              renderQuickButtonsInModal();
-              showToast(`${val} を削除しました`);
-            });
-          });
-        };
-        renderList('settings-quick-start-list', settings.quickStartTimes, 'start');
-        renderList('settings-quick-end-list', settings.quickEndTimes, 'end');
-      }
-
-      function addQuickTime(type) {
-        const input = $(type === 'start' ? 'input-add-quick-start' : 'input-add-quick-end');
-        const val = (input?.value || '').trim();
-        if (!/^\d{2}:\d{2}$/.test(val)) { showToast('時刻を入力してください'); return; }
-        const key = type === 'start' ? 'quickStartTimes' : 'quickEndTimes';
-        if (settings[key].includes(val)) { showToast(`${val} はすでに登録されています`); return; }
-        settings[key].push(val);
-        settings[key].sort();
-        saveState();
-        renderQuickChipsInSettings();
-        renderQuickButtonsInModal();
-        showToast(`${val} を追加しました`);
-      }
-
-      // ---------- Modal ----------
-      function selectJob(job) {
-        setVal('form-shift-job', job);
-        const bs = $('job-btn-super');
-        const bz = $('job-btn-saize');
-        if (bs) bs.className = `job-btn${job === 'super' ? ' active-super' : ''}`;
-        if (bz) bz.className = `job-btn${job === 'saize' ? ' active-saize' : ''}`;
-        updatePreview();
-      }
-
-      function openModal(dateStr, shiftId = null) {
-        const modal = $('shift-modal');
-        if (!modal) return;
-        const dt = parseDate(dateStr);
-        const wd = WEEKDAYS_JP[dt.getDay()];
-
-        setText('modal-date-label', `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 (${wd})`);
-        setText('recurring-toggle-label', `毎週繰り返す（毎週${wd}曜日）`);
-        setVal('form-shift-date', dateStr);
-        renderQuickButtonsInModal();
-
-        // 同日の登録済みシフトを表示
-        const dayShifts = shifts.filter((s) => s.date === dateStr).sort((a, b) => a.start.localeCompare(b.start));
-        const wrap = $('day-existing-wrap');
-        const list = $('day-existing-list');
-        if (wrap && list) {
-          if (dayShifts.length) {
-            wrap.classList.remove('hidden');
-            list.innerHTML = '';
-            dayShifts.forEach((s) => {
-              const c = calcShift(s);
-              const item = document.createElement('button');
-              item.type = 'button';
-              item.className = 'day-existing-item';
-              item.innerHTML = `
-                <span><span class="tag ${s.job === 'super' ? 'tag-super' : 'tag-saize'}" style="margin-right:6px;">${s.job === 'super' ? 'スーパー' : 'サイゼリヤ'}</span>${esc(s.start)}〜${esc(s.end)}</span>
-                <span>${fmtYen(c.totalPay)}</span>
-              `;
-              item.addEventListener('click', () => openModal(dateStr, s.id));
-              list.appendChild(item);
-            });
-          } else {
-            wrap.classList.add('hidden');
-          }
-        }
-
-        const existing = shiftId ? shifts.find((s) => s.id === shiftId) : null;
-        const delBtn = $('btn-delete-shift');
-        const recToggleBox = $('recurring-toggle-box');
-        const recScopeBox = $('recurring-scope-box');
-        const recCheck = $('form-recurring-toggle');
-
-        if (existing) {
-          setText('modal-title', 'シフトを編集');
-          setVal('form-shift-id', existing.id);
-          setVal('form-start-time', existing.start);
-          setVal('form-end-time', existing.end);
-          setVal('form-break-min', existing.breakMin || 0);
-          setVal('form-memo', existing.memo || '');
-          setVal('form-extra-hourly', existing.extraHourlyRate || 0);
-          setVal('form-extra-allowance', existing.extraAllowance || 0);
-          selectJob(existing.job);
-          if (delBtn) delBtn.classList.remove('hidden');
-          if (existing.recurringId) {
-            if (recToggleBox) recToggleBox.classList.add('hidden');
-            if (recScopeBox) recScopeBox.classList.remove('hidden');
-            const radio = document.querySelector('input[name="edit-scope"][value="single"]');
-            if (radio) radio.checked = true;
-          } else {
-            if (recToggleBox) recToggleBox.classList.remove('hidden');
-            if (recScopeBox) recScopeBox.classList.add('hidden');
-            if (recCheck) recCheck.checked = false;
-          }
-        } else {
-          setText('modal-title', 'シフトを登録');
-          setVal('form-shift-id', '');
-          setVal('form-start-time', settings.quickStartTimes[0] || '17:00');
-          setVal('form-end-time', settings.quickEndTimes[0] || '21:00');
-          setVal('form-break-min', 0);
-          setVal('form-memo', '');
-          setVal('form-extra-hourly', 0);
-          setVal('form-extra-allowance', 0);
-          selectJob('super');
-          if (delBtn) delBtn.classList.add('hidden');
-          if (recToggleBox) recToggleBox.classList.remove('hidden');
-          if (recScopeBox) recScopeBox.classList.add('hidden');
-          if (recCheck) recCheck.checked = false;
-        }
-
-        updatePreview();
-        modal.classList.remove('hidden');
-      }
-
-      function closeModal() {
-        const m = $('shift-modal');
-        if (m) m.classList.add('hidden');
-      }
-
-      function updatePreview() {
-        highlightQuickButtons();
-        const c = calcShift({
-          job: $('form-shift-job')?.value || 'super',
-          start: $('form-start-time')?.value || '17:00',
-          end: $('form-end-time')?.value || '21:00',
-          breakMin: Number($('form-break-min')?.value) || 0,
-          extraHourlyRate: Number($('form-extra-hourly')?.value) || 0,
-          extraAllowance: Number($('form-extra-allowance')?.value) || 0
-        });
-        setText('preview-total-pay', fmtYen(c.totalPay));
-        setText('preview-total-hours', fmtHours(c.totalMin));
-        setText('preview-bonus-min', `+${c.bonusMin}分`);
-        setText('preview-normal-hours', fmtHours(c.normalMin));
-        setText('preview-night-hours', fmtHours(c.nightMin));
-        setText('preview-base-pay', fmtYen(c.basePay));
-        setText('preview-transport', fmtYen(c.transport));
-        setText('preview-extra-pay', `+${fmtYen(c.extraTotalPay)} (時給+${fmtYen(c.extraHourlyPay)} / 手当+${fmtYen(c.extraAllowance)})`);
-      }
-
-      function handleSave(ev) {
-        ev.preventDefault();
-        const id = $('form-shift-id')?.value || '';
-        const dateStr = $('form-shift-date')?.value || todayStr;
-        const job = $('form-shift-job')?.value || 'super';
-        const start = $('form-start-time')?.value || '17:00';
-        const end = $('form-end-time')?.value || '21:00';
-        const breakMin = Math.max(0, Number($('form-break-min')?.value) || 0);
-        const memo = ($('form-memo')?.value || '').trim();
-        const extraHourlyRate = Math.max(0, Number($('form-extra-hourly')?.value) || 0);
-        const extraAllowance = Math.max(0, Number($('form-extra-allowance')?.value) || 0);
-        const isRec = Boolean($('form-recurring-toggle')?.checked);
-
-        if (id) {
-          const target = shifts.find((s) => s.id === id);
-          if (!target) return;
-          const scope = document.querySelector('input[name="edit-scope"]:checked')?.value || 'single';
-          if (target.recurringId && scope === 'series') {
-            const rule = recurringRules.find((r) => r.id === target.recurringId);
-            if (rule) { rule.job = job; rule.start = start; rule.end = end; rule.breakMin = breakMin; rule.memo = memo; }
-            shifts.forEach((s) => {
-              if (s.recurringId === target.recurringId && s.date >= dateStr) {
-                s.job = job; s.start = start; s.end = end; s.breakMin = breakMin; s.memo = memo;
-              }
-            });
-            target.extraHourlyRate = extraHourlyRate;
-            target.extraAllowance = extraAllowance;
-            showToast('毎週の固定シフトを更新しました');
-          } else {
-            Object.assign(target, { job, start, end, breakMin, memo, extraHourlyRate, extraAllowance });
-            if (!target.recurringId && isRec) {
-              const nr = { id: uid('rec'), job, weekday: parseDate(dateStr).getDay(), start, end, breakMin, memo, startDate: dateStr };
-              recurringRules.push(nr);
-              target.recurringId = nr.id;
-              applyRecurringToMonth(viewYear, viewMonth);
-              showToast('保存＆毎週固定に登録しました');
-            } else {
-              showToast('シフトを更新しました');
-            }
-          }
-        } else {
-          let rid = null;
-          if (isRec) {
-            const nr = { id: uid('rec'), job, weekday: parseDate(dateStr).getDay(), start, end, breakMin, memo, startDate: dateStr };
-            recurringRules.push(nr);
-            rid = nr.id;
-          }
-          shifts.push({ id: uid('sh'), date: dateStr, job, start, end, breakMin, memo, extraHourlyRate, extraAllowance, recurringId: rid });
-          if (rid) {
-            applyRecurringToMonth(viewYear, viewMonth);
-            showToast('シフトを登録し、毎週固定にしました');
-          } else {
-            showToast('シフトを登録しました');
-          }
-        }
-        saveState();
-        closeModal();
-        renderAll();
-      }
-
-      function requestDelete() {
-        const id = $('form-shift-id')?.value || '';
-        const target = shifts.find((s) => s.id === id);
-        if (!target) return;
-        if (target.recurringId) {
-          pendingDeleteId = id;
-          const dm = $('delete-modal'); if (dm) dm.classList.remove('hidden');
-        } else {
-          shifts = shifts.filter((s) => s.id !== id);
-          saveState();
-          closeModal();
-          renderAll();
-          showToast('シフトを削除しました');
-        }
-      }
-
-      function confirmDelete(scope) {
-        if (!pendingDeleteId) return;
-        const target = shifts.find((s) => s.id === pendingDeleteId);
-        if (target) {
-          if (scope === 'single') {
-            const key = `${target.recurringId}_${target.date}`;
-            if (!skippedKeys.includes(key)) skippedKeys.push(key);
-            shifts = shifts.filter((s) => s.id !== target.id);
-            showToast('この日だけ削除しました');
-          } else {
-            const rid = target.recurringId;
-            recurringRules = recurringRules.filter((r) => r.id !== rid);
-            shifts = shifts.filter((s) => !(s.recurringId === rid && s.date >= target.date));
-            skippedKeys = skippedKeys.filter((k) => !k.startsWith(`${rid}_`));
-            showToast('毎週の固定を解除して削除しました');
-          }
-          saveState();
-        }
-        pendingDeleteId = null;
-        const dm = $('delete-modal'); if (dm) dm.classList.add('hidden');
-        closeModal();
-        renderAll();
-      }
-
-      // ---------- Annual View ----------
-      function renderAnnual() {
-        const isPayday = annualMode === 'payday';
-        setText('annual-year-title', `${annualYear}年`);
-        setText('annual-total-label', isPayday ? '年間累計（1月支給〜12月支給）' : '年間累計（1月勤務〜12月勤務）');
-        setText('annual-col-month', isPayday ? '支給月' : '勤務月');
-
-        const tb = $('annual-tbody');
-        if (!tb) return;
-        tb.innerHTML = '';
-
-        let ts = 0, tz = 0;
-        for (let m = 0; m < 12; m++) {
-          let ms = 0, mz = 0, mm = 0, sSub = '', zSub = '';
-          if (isPayday) {
-            const p = calcPaydayTotals(annualYear, m);
-            ms = p.superPay; mz = p.saizePay; mm = p.totalMin;
-            sSub = `<div class="period-sub">${p.sp.label}</div>`;
-            zSub = `<div class="period-sub">${p.zp.label}</div>`;
-          } else {
-            const prefix = `${annualYear}-${pad2(m + 1)}`;
-            shifts.filter((s) => s.date.startsWith(prefix)).forEach((s) => {
-              const c = calcShift(s);
-              if (s.job === 'super') ms += c.totalPay; else mz += c.totalPay;
-              mm += c.totalMin;
-            });
-          }
-          ts += ms; tz += mz;
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${m + 1}月${isPayday ? '支給' : ''}</td>
-            <td class="text-super">${ms ? fmtYen(ms) : '-'}${sSub}</td>
-            <td class="text-saize">${mz ? fmtYen(mz) : '-'}${zSub}</td>
-            <td class="fw-800">${(ms + mz) ? fmtYen(ms + mz) : '-'}</td>
-            <td class="text-muted">${mm ? fmtHours(mm) : '-'}</td>
-          `;
-          tr.addEventListener('click', () => {
-            viewYear = annualYear; viewMonth = m;
-            applyRecurringToMonth(viewYear, viewMonth);
-            switchTab('calendar');
-          });
-          tb.appendChild(tr);
-        }
-
-        const total = ts + tz;
-        const cap = settings.annualLimit || 1500000;
-        const pct = (total / cap) * 100;
-        setText('annual-total-val', fmtYen(total));
-        setText('annual-cap-label', fmtYen(cap));
-        setText('annual-super-val', fmtYen(ts));
-        setText('annual-saize-val', fmtYen(tz));
-        setText('annual-pct-label', `達成率: ${Math.min(100, pct).toFixed(1)}%`);
-        setBar('annual-progress-bar', pct);
-        const remEl = $('annual-rem-val');
-        if (remEl) {
-          if (total <= cap) { remEl.textContent = `あと ${fmtYen(cap - total)}`; remEl.style.color = '#047857'; }
-          else { remEl.textContent = `上限を ${fmtYen(total - cap)} 超過`; remEl.style.color = '#dc2626'; }
-        }
-      }
-
-      // ---------- Settings ----------
-      function populateSettings() {
-        setVal('set-super-normal', settings.super.normal);
-        setVal('set-super-night', settings.super.night);
-        setVal('set-super-pre', settings.super.preMin);
-        setVal('set-super-post', settings.super.postMin);
-        setVal('set-super-transport', settings.super.transport);
-        setVal('set-saize-normal', settings.saize.normal);
-        setVal('set-saize-night', settings.saize.night);
-        setVal('set-saize-pre', settings.saize.preMin);
-        setVal('set-saize-post', settings.saize.postMin);
-        setVal('set-saize-transport', settings.saize.transport);
-        setVal('set-annual-cap', settings.annualLimit);
-        renderQuickChipsInSettings();
-      }
-
-      function numVal(id, fb) {
-        const v = Number($(id)?.value);
-        return isNaN(v) || v < 0 ? fb : v;
-      }
-
-      // ---------- Event Wiring ----------
-      ['calendar', 'annual', 'settings'].forEach((t) => {
-        on(`pc-tab-${t}`, 'click', () => switchTab(t));
-        on(`mob-tab-${t}`, 'click', () => switchTab(t));
       });
-      on('mini-annual-btn', 'click', () => switchTab('annual'));
+    }
+    if (parsed.settings) {
+      if (typeof parsed.settings.annualLimit === 'number') merged.settings.annualLimit = parsed.settings.annualLimit;
+      if (Array.isArray(parsed.settings.quickStartTimes)) merged.settings.quickStartTimes = parsed.settings.quickStartTimes;
+      if (Array.isArray(parsed.settings.quickEndTimes)) merged.settings.quickEndTimes = parsed.settings.quickEndTimes;
+    }
+    return merged;
+  } catch (e) {
+    return cloneDefault();
+  }
+}
 
-      on('btn-prev-month', 'click', () => { const d = new Date(viewYear, viewMonth - 1, 1); viewYear = d.getFullYear(); viewMonth = d.getMonth(); applyRecurringToMonth(viewYear, viewMonth); renderAll(); });
-      on('btn-next-month', 'click', () => { const d = new Date(viewYear, viewMonth + 1, 1); viewYear = d.getFullYear(); viewMonth = d.getMonth(); applyRecurringToMonth(viewYear, viewMonth); renderAll(); });
-      on('btn-today', 'click', () => { const t = new Date(); viewYear = t.getFullYear(); viewMonth = t.getMonth(); applyRecurringToMonth(viewYear, viewMonth); renderAll(); });
-      on('btn-add-shift', 'click', () => openModal(todayStr));
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-      on('btn-prev-year', 'click', () => { annualYear--; renderAnnual(); });
-      on('btn-next-year', 'click', () => { annualYear++; renderAnnual(); });
-      on('annual-mode-payday', 'click', () => {
-        annualMode = 'payday';
-        $('annual-mode-payday')?.classList.add('active');
-        $('annual-mode-work')?.classList.remove('active');
-        renderAnnual();
-      });
-      on('annual-mode-work', 'click', () => {
-        annualMode = 'work';
-        $('annual-mode-work')?.classList.add('active');
-        $('annual-mode-payday')?.classList.remove('active');
-        renderAnnual();
-      });
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
 
-      on('job-btn-super', 'click', () => selectJob('super'));
-      on('job-btn-saize', 'click', () => selectJob('saize'));
-      ['form-start-time', 'form-end-time', 'form-break-min', 'form-extra-hourly', 'form-extra-allowance'].forEach((id) => on(id, 'input', updatePreview));
-      on('shift-form', 'submit', handleSave);
-      on('btn-close-modal', 'click', closeModal);
-      on('btn-cancel-modal', 'click', closeModal);
-      on('btn-delete-shift', 'click', requestDelete);
-      on('shift-modal', 'click', (e) => { if (e.target === $('shift-modal')) closeModal(); });
+function pad2(n) { return String(n).padStart(2, '0'); }
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+function timeToMin(str) {
+  if (!str) return 0;
+  const [h, m] = str.split(':').map(Number);
+  return h * 60 + m;
+}
+function formatYen(n) { return '¥' + Math.round(n).toLocaleString(); }
 
-      on('btn-del-single', 'click', () => confirmDelete('single'));
-      on('btn-del-series', 'click', () => confirmDelete('series'));
-      on('btn-del-cancel', 'click', () => { pendingDeleteId = null; $('delete-modal')?.classList.add('hidden'); });
+function getJobOrder() {
+  return state.settings.jobOrder.filter(id => state.settings.jobs[id]);
+}
+function getJob(id) {
+  const order = getJobOrder();
+  return state.settings.jobs[id] || state.settings.jobs[order[0]];
+}
+function getPalette(job) {
+  return COLOR_PALETTE[(job && typeof job.colorIndex === 'number' ? job.colorIndex : 0) % COLOR_PALETTE.length];
+}
 
-      on('btn-save-settings', 'click', () => {
-        settings.super = {
-          normal: numVal('set-super-normal', 1465),
-          night: numVal('set-super-night', 1765),
-          preMin: numVal('set-super-pre', 3),
-          postMin: numVal('set-super-post', 3),
-          transport: numVal('set-super-transport', 0)
-        };
-        settings.saize = {
-          normal: numVal('set-saize-normal', 1750),
-          night: numVal('set-saize-night', 1750),
-          preMin: numVal('set-saize-pre', 0),
-          postMin: numVal('set-saize-post', 10),
-          transport: numVal('set-saize-transport', 0)
-        };
-        settings.annualLimit = numVal('set-annual-cap', 1500000);
-        saveState();
-        renderAll();
-        showToast('設定を保存しました');
-      });
+function calcShiftPay(shift) {
+  const job = getJob(shift.job);
+  const startRaw = timeToMin(shift.start);
+  let endRaw = timeToMin(shift.end);
+  if (endRaw <= startRaw) endRaw += 1440;
 
-      on('btn-reset-settings', 'click', () => {
-        settings = clone(DEFAULT_SETTINGS);
-        saveState();
-        populateSettings();
-        renderQuickButtonsInModal();
-        renderAll();
-        showToast('設定を初期値に戻しました');
-      });
+  const start = startRaw - (Number(job.preMin) || 0);
+  const end = endRaw + (Number(job.postMin) || 0);
+  const breakMin = Math.max(0, Number(shift.breakMin) || 0);
+  const totalMin = Math.max(0, (end - start) - breakMin);
 
-      on('btn-add-quick-start', 'click', () => addQuickTime('start'));
-      on('btn-add-quick-end', 'click', () => addQuickTime('end'));
-      on('btn-reset-quick', 'click', () => {
-        settings.quickStartTimes = [...DEFAULT_SETTINGS.quickStartTimes];
-        settings.quickEndTimes = [...DEFAULT_SETTINGS.quickEndTimes];
-        saveState();
-        renderQuickChipsInSettings();
-        renderQuickButtonsInModal();
-        showToast('クイック時間を初期値に戻しました');
-      });
+  let nightMin = 0;
+  for (let m = start; m < end; m++) {
+    const mod = ((m % 1440) + 1440) % 1440;
+    if (mod >= 22 * 60 || mod < 5 * 60) nightMin++;
+  }
+  const normalRaw = Math.max(0, (end - start) - nightMin);
+  const normalMin = Math.max(0, normalRaw - breakMin);
+  const finalNightMin = Math.max(0, totalMin - normalMin);
 
-      on('btn-export-json', 'click', () => {
-        try {
-          const blob = new Blob([JSON.stringify({ settings, shifts, recurringRules, skippedKeys }, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `baito-calendar-backup-${todayStr}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          showToast('バックアップを書き出しました');
-        } catch (e) {
-          showToast('書き出しに失敗しました');
-        }
-      });
+  const extraHourly = Number(shift.extraHourly) || 0;
+  const extraDaily = Number(shift.extraDaily) || 0;
+  const baseWage = (Number(job.wage) || 0) + extraHourly;
+  const nightWage = (Number(job.nightWage) || Number(job.wage) || 0) + extraHourly;
 
-      on('input-import-json', 'change', (e) => {
-        const file = e.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const p = JSON.parse(String(reader.result || '{}'));
-            if (p.settings) settings = normalizeSettings(p.settings);
-            if (Array.isArray(p.shifts)) shifts = p.shifts;
-            if (Array.isArray(p.recurringRules)) recurringRules = p.recurringRules;
-            if (Array.isArray(p.skippedKeys)) skippedKeys = p.skippedKeys;
-            saveState();
-            populateSettings();
-            renderQuickButtonsInModal();
-            renderAll();
-            showToast('バックアップを復元しました');
-          } catch (err) {
-            showToast('JSONファイルの形式が正しくありません');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
+  const pay = Math.round((normalMin / 60) * baseWage + (finalNightMin / 60) * nightWage + extraDaily);
+  return { pay, totalMin, normalMin, nightMin: finalNightMin };
+}
 
-      // ---------- Init ----------
-      loadState();
-      applyRecurringToMonth(viewYear, viewMonth);
-      populateSettings();
-      renderQuickButtonsInModal();
-      renderAll();
+function getPayMonthKey(dateStr, jobId) {
+  const job = getJob(jobId);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  let py = y, pm = m;
+  if (job.cycle === '20th_prev') {
+    pm += d <= 20 ? 1 : 2;
+  } else if (job.cycle === 'eom_prev') {
+    pm += 1;
+  }
+  while (pm > 12) { pm -= 12; py += 1; }
+  return `${py}-${pad2(pm)}`;
+}
+
+function renderAll() {
+  const order = getJobOrder();
+  if (!order.includes(formJob)) formJob = order[0] || 'super';
+  renderCalendar();
+  renderAnnual();
+  renderSettings();
+}
+
+function renderCalendar() {
+  const monthKey = `${currentYear}-${pad2(currentMonth + 1)}`;
+  document.getElementById('calMonthLabel').textContent = `${currentYear}年 ${currentMonth + 1}月（支給）`;
+
+  const order = getJobOrder();
+  const sums = {};
+  const mins = {};
+  order.forEach(id => { sums[id] = 0; mins[id] = 0; });
+
+  state.shifts.forEach(s => {
+    if (getPayMonthKey(s.date, s.job) === monthKey) {
+      const res = calcShiftPay(s);
+      if (!sums[s.job]) { sums[s.job] = 0; mins[s.job] = 0; }
+      sums[s.job] += res.pay;
+      mins[s.job] += res.totalMin;
+    }
+  });
+
+  const gridSum = document.getElementById('calSummaryGrid');
+  gridSum.innerHTML = '';
+  let grandPay = 0, grandMin = 0;
+  order.forEach(id => {
+    const job = getJob(id);
+    const pal = getPalette(job);
+    const p = sums[id] || 0;
+    const m = mins[id] || 0;
+    grandPay += p; grandMin += m;
+    const box = document.createElement('div');
+    box.className = 'summary-box';
+    box.style.background = pal.soft;
+    box.style.borderColor = pal.border;
+    box.innerHTML = `
+      <div class="sum-label" style="color:${pal.dark}">${job.name}</div>
+      <div class="sum-val">${formatYen(p)}</div>
+      <div class="sum-sub">${Math.floor(m/60)}h ${m%60}m</div>
+    `;
+    gridSum.appendChild(box);
+  });
+
+  document.getElementById('sumTotal').textContent = formatYen(grandPay);
+  document.getElementById('sumTotalHours').textContent = `実働 ${Math.floor(grandMin/60)}時間${grandMin%60}分`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const prevDays = new Date(currentYear, currentMonth, 0).getDate();
+  const tStr = todayStr();
+
+  for (let i = 0; i < 42; i++) {
+    let dYear = currentYear, dMonth = currentMonth, dNum, isOther = false;
+    if (i < firstDay) {
+      dNum = prevDays - firstDay + 1 + i;
+      dMonth--; if (dMonth < 0) { dMonth = 11; dYear--; }
+      isOther = true;
+    } else if (i >= firstDay + daysInMonth) {
+      dNum = i - firstDay - daysInMonth + 1;
+      dMonth++; if (dMonth > 11) { dMonth = 0; dYear++; }
+      isOther = true;
+    } else {
+      dNum = i - firstDay + 1;
+    }
+    const dateStr = `${dYear}-${pad2(dMonth + 1)}-${pad2(dNum)}`;
+    const dow = i % 7;
+    const cell = document.createElement('button');
+    cell.className = 'cal-cell' + (isOther ? ' other' : '') + (dateStr === tStr ? ' today' : '');
+    cell.onclick = () => openDayModal(dateStr);
+
+    const dayEl = document.createElement('div');
+    dayEl.className = 'cal-day' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+    dayEl.textContent = dNum;
+    cell.appendChild(dayEl);
+
+    const dayShifts = state.shifts.filter(s => s.date === dateStr);
+    dayShifts.sort((a,b) => a.start.localeCompare(b.start)).forEach(s => {
+      const job = getJob(s.job);
+      const pal = getPalette(job);
+      const chip = document.createElement('div');
+      chip.className = 'shift-chip';
+      chip.style.background = pal.soft;
+      chip.style.color = pal.dark;
+      chip.style.borderColor = pal.border;
+      chip.textContent = `${job.name.slice(0, 3)} ${s.start}`;
+      cell.appendChild(chip);
     });
-  </script>
+    grid.appendChild(cell);
+  }
+}
+
+function renderAnnual() {
+  document.getElementById('annualYearLabel').textContent = `${annualYear}年`;
+  const order = getJobOrder();
+  document.getElementById('annualJobCount').textContent = `登録 ${order.length}社分の合算（2社以上は年末調整に注意）`;
+
+  const headRow = document.getElementById('annualHeadRow');
+  headRow.innerHTML = '<th>支給月</th>' + order.map(id => `<th>${getJob(id).name}</th>`).join('') + '<th>合計</th>';
+
+  const tbody = document.getElementById('annualBody');
+  tbody.innerHTML = '';
+  let grandTotal = 0;
+  for (let m = 1; m <= 12; m++) {
+    const key = `${annualYear}-${pad2(m)}`;
+    const byJob = {};
+    order.forEach(id => byJob[id] = 0);
+    let rowSum = 0;
+    state.shifts.forEach(s => {
+      if (getPayMonthKey(s.date, s.job) === key) {
+        const pay = calcShiftPay(s).pay;
+        byJob[s.job] = (byJob[s.job] || 0) + pay;
+        rowSum += pay;
+      }
+    });
+    grandTotal += rowSum;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${m}月</td>` +
+      order.map(id => `<td>${formatYen(byJob[id] || 0)}</td>`).join('') +
+      `<td style="font-weight:800;">${formatYen(rowSum)}</td>`;
+    tbody.appendChild(tr);
+  }
+  document.getElementById('annualTotal').textContent = formatYen(grandTotal);
+
+  const limit = Math.max(1, Number(state.settings.annualLimit) || 1490000);
+  const pct = Math.min(100, (grandTotal / limit) * 100);
+  const diff = limit - grandTotal;
+  const fill = document.getElementById('meterFill');
+  fill.style.width = `${pct}%`;
+  fill.classList.remove('warn', 'over');
+  if (grandTotal > limit) fill.classList.add('over');
+  else if (pct >= 85) fill.classList.add('warn');
+
+  document.getElementById('meterTitle').textContent = `扶養・控除目安（${formatYen(limit)}）`;
+  document.getElementById('meterStatus').textContent = diff >= 0
+    ? `残り ${formatYen(diff)}（${pct.toFixed(1)}%）`
+    : `${formatYen(Math.abs(diff))} 超過（${pct.toFixed(1)}%）`;
+}
+
+function renderSettings() {
+  const container = document.getElementById('jobSettingsList');
+  container.innerHTML = '';
+  const order = getJobOrder();
+
+  order.forEach((id) => {
+    const j = getJob(id);
+    const pal = getPalette(j);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">
+        <span style="color:${pal.dark}">● ${j.name} の設定</span>
+        ${order.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="deleteJob('${id}')">削除</button>` : ''}
+      </div>
+      <div class="field">
+        <label>表示名</label>
+        <input type="text" class="input" data-job="${id}" data-field="name" value="${escapeAttr(j.name)}">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>通常時給（円）</label>
+          <input type="number" class="input" data-job="${id}" data-field="wage" min="0" value="${j.wage}">
+        </div>
+        <div class="field">
+          <label>22時以降の時給（円）</label>
+          <input type="number" class="input" data-job="${id}" data-field="nightWage" min="0" value="${j.nightWage}">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>開始前の自動加算（分）</label>
+          <input type="number" class="input" data-job="${id}" data-field="preMin" min="0" value="${j.preMin}">
+        </div>
+        <div class="field">
+          <label>終了後の自動加算（分）</label>
+          <input type="number" class="input" data-job="${id}" data-field="postMin" min="0" value="${j.postMin}">
+        </div>
+      </div>
+      <div class="field">
+        <label>集計ルール（支給月ベース）</label>
+        <select class="select" data-job="${id}" data-field="cycle">
+          <option value="20th_prev" ${j.cycle==='20th_prev'?'selected':''}>前々月21日〜前月20日勤務分</option>
+          <option value="eom_prev" ${j.cycle==='eom_prev'?'selected':''}>前月1日〜末日勤務分</option>
+          <option value="same_month" ${j.cycle==='same_month'?'selected':''}>当月1日〜末日勤務分</option>
+        </select>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.getElementById('setAnnualLimit').value = state.settings.annualLimit ?? 1490000;
+  renderQuickTimeLists();
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function collectJobInputsFromDOM() {
+  const order = getJobOrder();
+  order.forEach(id => {
+    const job = state.settings.jobs[id];
+    const getEl = f => document.querySelector(`[data-job="${id}"][data-field="${f}"]`);
+    const nameEl = getEl('name');
+    if (!nameEl) return;
+    job.name = nameEl.value.trim() || id;
+    job.wage = Number(getEl('wage').value) || 0;
+    job.nightWage = Number(getEl('nightWage').value) || 0;
+    job.preMin = Number(getEl('preMin').value) || 0;
+    job.postMin = Number(getEl('postMin').value) || 0;
+    job.cycle = getEl('cycle').value;
+  });
+}
+
+function saveAnnualLimit() {
+  const val = Number(document.getElementById('setAnnualLimit').value);
+  state.settings.annualLimit = val > 0 ? val : 1490000;
+  saveState();
+  renderAnnual();
+  showToast('年間目安ラインを更新しました');
+}
+
+function addJob() {
+  collectJobInputsFromDOM();
+  const order = getJobOrder();
+  const idx = order.length;
+  const letter = String.fromCharCode(65 + idx);
+  const id = `job_${Date.now()}`;
+  state.settings.jobOrder.push(id);
+  state.settings.jobs[id] = {
+    name: `バイト${letter}`,
+    wage: 1000,
+    nightWage: 1250,
+    preMin: 0,
+    postMin: 0,
+    cycle: 'eom_prev',
+    colorIndex: idx % COLOR_PALETTE.length
+  };
+  saveState();
+  renderAll();
+  showToast(`バイト${letter} を追加しました`);
+}
+
+function deleteJob(id) {
+  const order = getJobOrder();
+  if (order.length <= 1) return;
+  const name = getJob(id).name;
+  if (!confirm(`「${name}」を削除しますか？（関連するシフトも削除されます）`)) return;
+  state.settings.jobOrder = order.filter(x => x !== id);
+  delete state.settings.jobs[id];
+  state.shifts = state.shifts.filter(s => s.job !== id);
+  saveState();
+  renderAll();
+  showToast('削除しました');
+}
+
+function saveJobSettings() {
+  collectJobInputsFromDOM();
+  saveAnnualLimit();
+  saveState();
+  renderAll();
+  showToast('バイト設定を保存しました');
+}
+
+function renderQuickTimeLists() {
+  const sList = document.getElementById('quickStartList');
+  sList.innerHTML = '';
+  state.settings.quickStartTimes.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip-btn';
+    b.innerHTML = `${t}<span class="chip-del">×</span>`;
+    b.onclick = () => { state.settings.quickStartTimes.splice(i, 1); saveState(); renderQuickTimeLists(); };
+    sList.appendChild(b);
+  });
+
+  const eList = document.getElementById('quickEndList');
+  eList.innerHTML = '';
+  state.settings.quickEndTimes.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip-btn';
+    b.innerHTML = `${t}<span class="chip-del">×</span>`;
+    b.onclick = () => { state.settings.quickEndTimes.splice(i, 1); saveState(); renderQuickTimeLists(); };
+    eList.appendChild(b);
+  });
+}
+
+function addQuickTime(type) {
+  const input = document.getElementById(type === 'start' ? 'newQuickStart' : 'newQuickEnd');
+  const val = input.value;
+  if (!val) return;
+  const arr = type === 'start' ? state.settings.quickStartTimes : state.settings.quickEndTimes;
+  if (!arr.includes(val)) {
+    arr.push(val);
+    arr.sort();
+    saveState();
+    renderQuickTimeLists();
+    showToast(`${val} を追加しました`);
+  }
+  input.value = '';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  renderCalendar();
+}
+function changeYear(delta) { annualYear += delta; renderAnnual(); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openDayModal(dateStr) {
+  selectedDateStr = dateStr;
+  document.getElementById('dayModalTitle').textContent = `${dateStr} のシフト`;
+  const list = document.getElementById('dayShiftList');
+  list.innerHTML = '';
+  const shifts = state.shifts.filter(s => s.date === dateStr);
+  if (shifts.length === 0) {
+    list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">まだシフトが入っていません</div>';
+  } else {
+    shifts.forEach(s => {
+      const res = calcShiftPay(s);
+      const job = getJob(s.job);
+      const pal = getPalette(job);
+      const item = document.createElement('div');
+      item.className = 'shift-list-item';
+      item.innerHTML = `
+        <div>
+          <div style="font-weight:800;color:${pal.dark}">${job.name}</div>
+          <div style="font-size:12px;">${s.start} 〜 ${s.end}（${formatYen(res.pay)}）</div>
+        </div>
+        <button class="btn btn-secondary btn-sm">編集</button>
+      `;
+      item.querySelector('button').onclick = () => { closeModal('dayModal'); openEditShiftModal(s.id); };
+      list.appendChild(item);
+    });
+  }
+  openModal('dayModal');
+}
+
+function openShiftFormFromDay() {
+  closeModal('dayModal');
+  openNewShiftModal(selectedDateStr);
+}
+
+function renderFormJobToggle() {
+  const wrap = document.getElementById('formJobToggle');
+  wrap.innerHTML = '';
+  getJobOrder().forEach(id => {
+    const job = getJob(id);
+    const pal = getPalette(job);
+    const active = id === formJob;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'job-pill';
+    btn.style.borderColor = active ? pal.color : 'var(--border)';
+    btn.style.background = active ? pal.soft : '#fff';
+    btn.style.color = active ? pal.dark : 'var(--text)';
+    btn.textContent = job.name;
+    btn.onclick = () => { formJob = id; renderFormJobToggle(); updatePreview(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function openNewShiftModal(dateStr) {
+  formJob = getJobOrder()[0] || 'super';
+  document.getElementById('shiftModalTitle').textContent = 'シフト登録';
+  document.getElementById('editShiftId').value = '';
+  document.getElementById('formDate').value = dateStr || todayStr();
+  renderFormJobToggle();
+  document.getElementById('formStart').value = state.settings.quickStartTimes[0] || '17:00';
+  document.getElementById('formEnd').value = state.settings.quickEndTimes[0] || '21:00';
+  document.getElementById('formBreak').value = 0;
+  document.getElementById('formExtraHourly').value = 0;
+  document.getElementById('formExtraDaily').value = 0;
+  document.getElementById('formMemo').value = '';
+  document.getElementById('formRepeat').checked = false;
+  document.getElementById('repeatRow').style.display = 'flex';
+  document.getElementById('btnDeleteShift').style.display = 'none';
+  renderFormQuickButtons();
+  updatePreview();
+  openModal('shiftModal');
+}
+
+function openEditShiftModal(id) {
+  const s = state.shifts.find(x => x.id === id);
+  if (!s) return;
+  formJob = s.job;
+  document.getElementById('shiftModalTitle').textContent = 'シフト編集';
+  document.getElementById('editShiftId').value = s.id;
+  document.getElementById('formDate').value = s.date;
+  renderFormJobToggle();
+  document.getElementById('formStart').value = s.start;
+  document.getElementById('formEnd').value = s.end;
+  document.getElementById('formBreak').value = s.breakMin || 0;
+  document.getElementById('formExtraHourly').value = s.extraHourly || 0;
+  document.getElementById('formExtraDaily').value = s.extraDaily || 0;
+  document.getElementById('formMemo').value = s.memo || '';
+  document.getElementById('formRepeat').checked = false;
+  document.getElementById('repeatRow').style.display = 'none';
+  document.getElementById('btnDeleteShift').style.display = 'inline-flex';
+  renderFormQuickButtons();
+  updatePreview();
+  openModal('shiftModal');
+}
+
+function renderFormQuickButtons() {
+  const qs = document.getElementById('formQuickStart');
+  qs.innerHTML = '';
+  state.settings.quickStartTimes.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-btn';
+    b.textContent = t;
+    b.onclick = () => { document.getElementById('formStart').value = t; updatePreview(); };
+    qs.appendChild(b);
+  });
+  const qe = document.getElementById('formQuickEnd');
+  qe.innerHTML = '';
+  state.settings.quickEndTimes.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-btn';
+    b.textContent = t;
+    b.onclick = () => { document.getElementById('formEnd').value = t; updatePreview(); };
+    qe.appendChild(b);
+  });
+}
+
+function updatePreview() {
+  const temp = {
+    job: formJob,
+    date: document.getElementById('formDate').value,
+    start: document.getElementById('formStart').value,
+    end: document.getElementById('formEnd').value,
+    breakMin: Number(document.getElementById('formBreak').value) || 0,
+    extraHourly: Number(document.getElementById('formExtraHourly').value) || 0,
+    extraDaily: Number(document.getElementById('formExtraDaily').value) || 0
+  };
+  const res = calcShiftPay(temp);
+  const job = getJob(formJob);
+  document.getElementById('previewTotal').textContent = formatYen(res.pay);
+  document.getElementById('previewDetail').textContent =
+    `実働 ${Math.floor(res.totalMin/60)}h${res.totalMin%60}m（通常 ${res.normalMin}分 / 深夜 ${res.nightMin}分・自動加算 前+${job.preMin}分 / 後+${job.postMin}分）`;
+}
+
+function saveShift() {
+  const editId = document.getElementById('editShiftId').value;
+  const baseDate = document.getElementById('formDate').value;
+  const start = document.getElementById('formStart').value;
+  const end = document.getElementById('formEnd').value;
+  if (!baseDate || !start || !end) { showToast('日付と時間を入力してください'); return; }
+
+  const payload = {
+    job: formJob,
+    start, end,
+    breakMin: Number(document.getElementById('formBreak').value) || 0,
+    extraHourly: Number(document.getElementById('formExtraHourly').value) || 0,
+    extraDaily: Number(document.getElementById('formExtraDaily').value) || 0,
+    memo: document.getElementById('formMemo').value.trim()
+  };
+
+  if (editId) {
+    const idx = state.shifts.findIndex(s => s.id === editId);
+    if (idx !== -1) state.shifts[idx] = { ...state.shifts[idx], ...payload, date: baseDate };
+    showToast('シフトを更新しました');
+  } else {
+    const repeat = document.getElementById('formRepeat').checked;
+    const count = repeat ? 12 : 1;
+    const dObj = new Date(baseDate + 'T00:00:00');
+    for (let i = 0; i < count; i++) {
+      const ds = `${dObj.getFullYear()}-${pad2(dObj.getMonth()+1)}-${pad2(dObj.getDate())}`;
+      state.shifts.push({ id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2,6)}`, date: ds, ...payload });
+      dObj.setDate(dObj.getDate() + 7);
+    }
+    showToast(repeat ? '12週間分を登録しました' : 'シフトを登録しました');
+  }
+  saveState();
+  closeModal('shiftModal');
+  renderAll();
+}
+
+function deleteCurrentShift() {
+  const editId = document.getElementById('editShiftId').value;
+  if (!editId) return;
+  if (!confirm('このシフトを削除しますか？')) return;
+  state.shifts = state.shifts.filter(s => s.id !== editId);
+  saveState();
+  closeModal('shiftModal');
+  renderAll();
+  showToast('削除しました');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `baito_backup_${todayStr()}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.shifts)) {
+        state = parsed;
+        saveState();
+        renderAll();
+        showToast('データを復元しました');
+      }
+    } catch {
+      showToast('ファイル形式が正しくありません');
+    }
+  };
+  reader.readAsText(file);
+}
+
+renderAll();
+</script>
 </body>
 </html>
